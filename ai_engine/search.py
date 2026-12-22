@@ -56,7 +56,7 @@ KB_DATASET_JSON = Path(
 )
 KB_SOURCES_JSON = KB_DATASET_JSON.with_name("sources.json")
 KB_DATASET_STATE = DATA_DIR / "raghu_faqs.sha256"
-_KB_FORMAT_VERSION = "v2"
+_KB_FORMAT_VERSION = "v3"
 
 WEBSITE_CACHE_JSON = DATA_DIR / "website_pages.json"
 WEBSITE_STATE = DATA_DIR / "website_pages.sha256"
@@ -77,6 +77,8 @@ class SearchHit:
     passage_text: str = ""
     document_id: Optional[int] = None
     version: Optional[int] = None
+    verification_status: Optional[str] = None
+    caution: Optional[str] = None
 
 
 class KnowledgeIndex:
@@ -129,6 +131,30 @@ class KnowledgeIndex:
         self.meta = rows
         return len(rows)
 
+
+    # ---------- PDF result cleanup ----------
+
+    def _expand_pdf_hit(self, hit: SearchHit) -> None:
+        """Remove incomplete trailing text without appending unrelated chunks."""
+        if hit.document == KB_DOCUMENT_NAME:
+            return
+
+        original_text = hit.text.strip()
+        endings = list(
+            re.finditer(
+                r"""[.!?](?:["']?)(?=\s|$)""",
+                original_text,
+            )
+        )
+
+        if not endings:
+            return
+
+        cleaned_text = original_text[:endings[-1].end()].strip()
+        hit.text = cleaned_text
+        hit.answer_text = cleaned_text
+        hit.passage_text = cleaned_text
+
     # ---------- query ----------
     def query(self, query_text: str, top_k: int = TOP_K,
               threshold: float = SIMILARITY_THRESHOLD) -> List[SearchHit]:
@@ -158,8 +184,12 @@ class KnowledgeIndex:
                     passage_text=m.get("passage_text") or "",
                     document_id=m.get("document_id"),
                     version=m.get("version"),
+                    verification_status=m.get("verification_status"),
+                    caution=m.get("caution"),
                 )
             )
+        if hits:
+            self._expand_pdf_hit(hits[0])
         return hits
 
 
@@ -209,6 +239,9 @@ def _raghu_dataset() -> tuple[List[Dict[str, Any]], Optional[str]]:
             source_parts.append(f"{title} ({url})" if url else title)
         sources_text = "; ".join(source_parts)
         caution = str(rec.get("caution") or "").strip()
+        verification_status = str(
+            rec.get("verification_status") or "unknown"
+        ).strip()
 
         # Match on the question only so each FAQ is a fixed Q -> fixed A pair.
         embed_text = f"Category: {category}\nQuestion: {question}"
@@ -229,6 +262,8 @@ def _raghu_dataset() -> tuple[List[Dict[str, Any]], Optional[str]]:
                 "chunk_index": len(rows),
                 "answer_text": answer_text,
                 "passage_text": passage_text,
+                "verification_status": verification_status,
+                "caution": caution or None,
             }
         )
     return rows, digest
@@ -252,6 +287,7 @@ def _maybe_load_raghu_dataset() -> int:
     kept = [m for m in _engine.meta if m.get("document") != KB_DOCUMENT_NAME]
     indexed = _engine.rebuild(kept + rows)
     _engine.save()
+    KB_DATASET_STATE.parent.mkdir(parents=True, exist_ok=True)
     KB_DATASET_STATE.write_text(expected_state, encoding="utf-8")
     return int(indexed)
 

@@ -1,4 +1,5 @@
-"""Chat endpoint grounded in uploaded campus documents."""
+
+"""Chat endpoint with source verification metadata."""
 
 import logging
 from typing import List
@@ -21,21 +22,23 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 def _filter_active_citations(
-    passages: List, db: Session
+    passages: List,
+    db: Session,
 ) -> List:
-    """Drop citations whose referenced document is missing or inactive.
+    """Remove citations belonging to inactive or missing uploaded documents."""
 
-    Passages with document_id=None are kept (the retrieval service took
-    responsibility for their validity). Prevents stale citations from
-    reaching the frontend even if the retrieval index is outdated.
-    """
     if not passages:
         return []
+
     cited_doc_ids = {
-        p.document_id for p in passages if p.document_id is not None
+        p.document_id
+        for p in passages
+        if p.document_id is not None
     }
+
     if not cited_doc_ids:
         return list(passages)
+
     active_doc_ids = {
         row[0]
         for row in db.query(Document.id)
@@ -45,31 +48,53 @@ def _filter_active_citations(
         )
         .all()
     }
+
     return [
-        p for p in passages
-        if p.document_id is None or p.document_id in active_doc_ids
+        p
+        for p in passages
+        if p.document_id is None
+        or p.document_id in active_doc_ids
     ]
 
 
-def _safe_retrieve(question: str, db: Session, top_k: int):
-    """Call the retrieval service and convert any exception into a clean fallback."""
+def _safe_retrieve(
+    question: str,
+    db: Session,
+    top_k: int,
+):
+    """Retrieve evidence safely and handle unexpected errors."""
+
     service = get_retrieval_service()
+
     try:
-        result = service.retrieve_and_answer(question=question, db=db, top_k=top_k)
+        result = service.retrieve_and_answer(
+            question=question,
+            db=db,
+            top_k=top_k,
+        )
+
         if result is None:
             result = RetrievalResponse(
                 found=False,
                 answer=FIXED_FALLBACK_ANSWER,
                 reason="retrieval_error",
             )
-        # Backstop: filter citations to currently-active documents only
-        result.passages = _filter_active_citations(result.passages, db)
+
+        result.passages = _filter_active_citations(
+            result.passages,
+            db,
+        )
+
         if result.passages and not result.found:
-            # Service returned passages but claimed found=False — trust the passages
             result.found = True
+
         return result
+
     except Exception:
-        logger.exception("Retrieval service raised an exception; returning fallback")
+        logger.exception(
+            "Retrieval service raised an exception; returning fallback"
+        )
+
         return RetrievalResponse(
             found=False,
             answer=FIXED_FALLBACK_ANSWER,
@@ -77,25 +102,61 @@ def _safe_retrieve(question: str, db: Session, top_k: int):
         )
 
 
+def _classify_answer(passages: List) -> str:
+    """Determine the answer's verification classification."""
+
+    if not passages:
+        return "unknown"
+
+    # The best-matching passage determines the answer classification.
+    best = passages[0]
+
+    status = best.verification_status
+
+    # Uploaded PDF passages do not have FAQ verification metadata.
+    if status is None:
+        return "document_match"
+
+    allowed_statuses = {
+        "official_page_claim",
+        "official_page_claim_with_revision_warning",
+        "official_page_claim_verify_terms",
+        "official_page_claim_verify_current",
+        "official_page_claim_caution",
+        "not_verified_or_dynamic",
+    }
+
+    if status not in allowed_statuses:
+        return "unknown"
+
+    return status
+
+
 @router.post(
     "",
     response_model=ChatResponse,
     summary="Ask a campus FAQ question",
     description=(
-        "Delegates retrieval and answer generation to the configured AI retrieval "
-        "service. Returns grounded citations (filename, page_number, passage) when "
-        "evidence is found, or a fixed fallback message while logging unanswered questions."
+        "Searches campus knowledge sources and returns relevant citations "
+        "with verification classifications."
     ),
 )
 def ask_question(
     payload: ChatRequest,
     db: Session = Depends(get_db),
 ) -> ChatResponse:
-    """Process a student question through the retrieval service interface."""
-    result = _safe_retrieve(payload.question, db, payload.top_k)
+    """Process a student question through the retrieval service."""
+
+    result = _safe_retrieve(
+        payload.question,
+        db,
+        payload.top_k,
+    )
+
     retrieval_service = get_retrieval_service()
 
     if result.found and result.passages:
+
         sources = [
             SourceCitation(
                 filename=p.filename,
@@ -104,14 +165,22 @@ def ask_question(
                 document_id=p.document_id,
                 version=p.version,
                 score=p.score,
+                verification_status=p.verification_status,
+                caution=p.caution,
             )
             for p in result.passages
         ]
+
+        answer_status = _classify_answer(result.passages)
+
         return ChatResponse(
             question=payload.question,
             answer=result.answer,
+            # This means supporting evidence was retrieved,
+            # not that the claim has been independently verified.
             grounded=True,
             sources=sources,
+            answer_status=answer_status,
         )
 
     unanswered = UnansweredQuestion(
@@ -119,6 +188,7 @@ def ask_question(
         reason=result.reason or "no_evidence_found",
         resolved=False,
     )
+
     db.add(unanswered)
     db.commit()
 
@@ -127,10 +197,12 @@ def ask_question(
         if not retrieval_service.is_integrated
         else None
     )
+
     return ChatResponse(
         question=payload.question,
         answer=FIXED_FALLBACK_ANSWER,
         grounded=False,
         sources=[],
         note=note,
+        answer_status="unknown",
     )

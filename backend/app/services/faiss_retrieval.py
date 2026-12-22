@@ -1,12 +1,5 @@
-"""FAISS/semantic retrieval service implementing the backend's BaseRetrievalService.
 
-Wraps the ``ai_engine`` package (sentence-transformers embeddings + FAISS index)
-so the FastAPI routes stay decoupled from the vector-store internals.
-
-The Raghu knowledge-base FAQs are loaded automatically by ``ai_engine.search``
-on startup; uploaded PDF chunks are synced from the ``document_chunks`` table
-so only ``is_active`` documents can produce citations.
-"""
+"""FAISS/semantic retrieval service for CampusQuery."""
 
 from __future__ import annotations
 
@@ -15,7 +8,7 @@ import zlib
 from pathlib import Path
 from typing import Any, Dict, List
 
-# ai_engine lives at the repo root, one level above backend/
+# ai_engine lives at the repository root.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from sqlalchemy.orm import Session  # noqa: E402
@@ -39,14 +32,55 @@ _CASUAL_PREFIXES = [
     "No worries —",
 ]
 
+# Secondary results must be reasonably close to the best result.
+SECONDARY_SCORE_GAP = 0.12
+
+# Maximum number of citations shown to the student.
+MAX_CITATIONS = 3
+
 
 def _casual_answer(question: str, answer: str) -> str:
-    idx = zlib.crc32(question.strip().lower().encode("utf-8")) % len(_CASUAL_PREFIXES)
+    idx = (
+        zlib.crc32(question.strip().lower().encode("utf-8"))
+        % len(_CASUAL_PREFIXES)
+    )
     return f"{_CASUAL_PREFIXES[idx]} {answer.strip()}"
 
 
+def _filter_relevant_hits(hits: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Keep the strongest result and closely related supporting results."""
+
+    if not hits:
+        return []
+
+    best = hits[0]
+    best_score = float(best.get("score") or 0)
+    best_document = str(best.get("document") or "")
+
+    relevant = [best]
+
+    for hit in hits[1:]:
+        score = float(hit.get("score") or 0)
+        document = str(hit.get("document") or "")
+
+        # Do not mix unrelated documents into the answer.
+        if document != best_document:
+            continue
+
+        # Avoid weak secondary matches.
+        if best_score - score > SECONDARY_SCORE_GAP:
+            continue
+
+        relevant.append(hit)
+
+        if len(relevant) >= MAX_CITATIONS:
+            break
+
+    return relevant
+
+
 class FaissRetrievalService(BaseRetrievalService):
-    """Semantic search over the Raghu FAQ knowledge base + uploaded PDFs."""
+    """Semantic search over the Raghu FAQ knowledge base and uploaded PDFs."""
 
     is_integrated = True
 
@@ -54,21 +88,37 @@ class FaissRetrievalService(BaseRetrievalService):
         ai_search.load_on_startup()
 
     # ---------- startup sync ----------
+
     def sync_active_documents(self, db: Session) -> None:
-        """Rebuild PDF chunk rows from the DB so only active documents are indexed."""
+        """Index chunks belonging only to active documents."""
+
         ai_search.reset_document_index()
-        docs = db.query(Document).filter(Document.is_active.is_(True)).all()
+
+        docs = (
+            db.query(Document)
+            .filter(Document.is_active.is_(True))
+            .all()
+        )
+
         for doc in docs:
-            self.index_document(doc.id, self._chunks_payload(db, doc))
+            self.index_document(
+                doc.id,
+                self._chunks_payload(db, doc),
+            )
 
     @staticmethod
-    def _chunks_payload(db: Session, doc: Document) -> List[Dict[str, Any]]:
+    def _chunks_payload(
+        db: Session,
+        doc: Document,
+    ) -> List[Dict[str, Any]]:
+
         chunks = (
             db.query(DocumentChunk)
             .filter(DocumentChunk.document_id == doc.id)
             .order_by(DocumentChunk.chunk_index.asc())
             .all()
         )
+
         return [
             {
                 "chunk_id": c.id,
@@ -83,14 +133,21 @@ class FaissRetrievalService(BaseRetrievalService):
         ]
 
     # ---------- retrieval ----------
+
     def retrieve_and_answer(
         self,
         question: str,
         db: Session,
         top_k: int = 3,
     ) -> RetrievalResponse:
-        result = ai_search.query(question, top_k=top_k)
+
+        result = ai_search.query(
+            question,
+            top_k=max(top_k, MAX_CITATIONS),
+        )
+
         hits = result.get("hits") or []
+
         if not hits:
             # Lexical fallback for table-like PDFs (timetables, seat plans)
             # where embedding similarity scores too low.
@@ -117,24 +174,56 @@ class FaissRetrievalService(BaseRetrievalService):
                 reason="no_evidence_found",
             )
 
-        passages = [
-            RetrievedPassage(
-                filename=str(h.get("document") or "document"),
-                page_number=int(h.get("page") or 1),
-                passage=(
-                    h.get("passage_text")
-                    or h.get("answer_text")
-                    or h.get("text")
-                    or ""
-                ),
-                document_id=h.get("document_id"),
-                version=h.get("version"),
-                score=h.get("score"),
+        # Filter weak and unrelated secondary matches.
+        hits = _filter_relevant_hits(hits)
+
+        if not hits:
+            return RetrievalResponse(
+                found=False,
+                answer=FIXED_FALLBACK_ANSWER,
+                passages=[],
+                reason="no_relevant_evidence",
             )
-            for h in hits
-        ]
+
+        passages: List[RetrievedPassage] = []
+
+        for hit in hits:
+            passages.append(
+                RetrievedPassage(
+                    filename=str(hit.get("document") or "document"),
+                    page_number=int(hit.get("page") or 1),
+                    passage=(
+                        hit.get("passage_text")
+                        or hit.get("answer_text")
+                        or hit.get("text")
+                        or ""
+                    ),
+                    document_id=hit.get("document_id"),
+                    version=hit.get("version"),
+                    score=hit.get("score"),
+                    verification_status=hit.get("verification_status"),
+                    caution=hit.get("caution"),
+                )
+            )
+
+        # Use the complete answer belonging to the strongest result.
         best = hits[0]
-        grounded_answer = best.get("answer_text") or best.get("text") or ""
+
+        grounded_answer = (
+            best.get("answer_text")
+            or best.get("text")
+            or best.get("passage_text")
+            or ""
+        ).strip()
+
+        if not grounded_answer:
+            return RetrievalResponse(
+                found=False,
+                answer=FIXED_FALLBACK_ANSWER,
+                passages=[],
+                reason="empty_answer",
+            )
+
         return RetrievalResponse(
             found=True,
             answer=_casual_answer(question, grounded_answer),
@@ -143,11 +232,21 @@ class FaissRetrievalService(BaseRetrievalService):
         )
 
     # ---------- index lifecycle hooks ----------
-    def index_document(self, document_id: int, chunks: List[Dict[str, Any]]) -> None:
+
+    def index_document(
+        self,
+        document_id: int,
+        chunks: List[Dict[str, Any]],
+    ) -> None:
+
         if chunks:
             ai_search.replace_document_chunks(chunks)
         else:
             ai_search.remove_document_id(document_id)
 
-    def remove_document_from_index(self, document_id: int) -> None:
+    def remove_document_from_index(
+        self,
+        document_id: int,
+    ) -> None:
+
         ai_search.remove_document_id(document_id)
