@@ -10,6 +10,7 @@ import {
   clearAdminToken,
 } from "./services/api";
 import AdminPanel from "./components/AdminPanel";
+import PdfPreviewModal from "./components/PdfPreviewModal";
 
 // Convert backend verification codes into student-friendly labels.
 const getVerificationLabel = (status) => {
@@ -80,6 +81,7 @@ function App() {
   const [view, setView] = useState("chat");
   const [adminToken, setAdminTokenState] = useState(getAdminToken());
   const [backendStatus, setBackendStatus] = useState({ online: true, aiReady: null });
+  const [previewSource, setPreviewSource] = useState(null);
 
   const bottomRef = useRef(null);
   const copy = UI_COPY[language] || UI_COPY.English;
@@ -306,17 +308,29 @@ function App() {
                                       {source.filename}
                                     </p>
 
-                                    <span>
-                                      {source.filename ===
-                                      "Raghu College Knowledge Base"
-                                        ? `FAQ entry ${source.page_number}`
-                                        : `Page ${source.page_number}`}
+                                    <div className="source-meta-row">
+                                      <span>
+                                        {source.filename ===
+                                        "Raghu College Knowledge Base"
+                                          ? `FAQ entry ${source.page_number}`
+                                          : `Page ${source.page_number}`}
 
-                                      {source.score != null &&
-                                        ` · match ${Math.round(
-                                          source.score * 100
-                                        )}%`}
-                                    </span>
+                                        {source.score != null &&
+                                          ` · match ${Math.round(
+                                            source.score * 100
+                                          )}%`}
+                                      </span>
+
+                                      {source.document_id != null && (
+                                        <button
+                                          type="button"
+                                          className="view-source-btn"
+                                          onClick={() => setPreviewSource(source)}
+                                        >
+                                          🔍 View Source
+                                        </button>
+                                      )}
+                                    </div>
 
                                     {source.verification_status && (
                                       <p className="verification-label">
@@ -454,6 +468,16 @@ function App() {
           </>
         )}
       </main>
+
+      {previewSource && (
+        <PdfPreviewModal
+          source={previewSource}
+          verificationLabel={getVerificationLabel(
+            previewSource.verification_status || "document_match"
+          )}
+          onClose={() => setPreviewSource(null)}
+        />
+      )}
     </div>
   );
 }

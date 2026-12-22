@@ -541,3 +541,60 @@ def test_chat_inactive_doc_no_citation(client: TestClient):
     assert unanswered.status_code == 200
     items = unanswered.json()
     assert len(items) == 1
+
+
+def test_document_source_preview_access_and_page_navigation(client: TestClient):
+    """Active PDFs can be streamed and rendered per-page; inactive/deleted PDFs are blocked."""
+    headers = _login_headers(client)
+
+    doc = fitz.open()
+    p1 = doc.new_page()
+    p1.insert_text((72, 72), "Page 1: Tuition fee schedule.")
+    p2 = doc.new_page()
+    p2.insert_text((72, 72), "Page 2: Hostel curfew rules.")
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    up = client.post(
+        "/api/v1/documents/upload",
+        headers=headers,
+        files={"file": ("campus_rules.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert up.status_code == 201
+    doc_id = up.json()["id"]
+    assert up.json()["page_count"] == 2
+
+    # Stream full PDF
+    file_resp = client.get(f"/api/v1/documents/{doc_id}/file")
+    assert file_resp.status_code == 200
+    assert file_resp.headers["content-type"] == "application/pdf"
+    assert file_resp.content.startswith(b"%PDF-")
+
+    # Render page 2 as PNG
+    page_resp = client.get(f"/api/v1/documents/{doc_id}/pages/2?zoom=1.25")
+    assert page_resp.status_code == 200
+    assert page_resp.headers["content-type"] == "image/png"
+    assert page_resp.headers.get("x-total-pages") == "2"
+    assert page_resp.content.startswith(b"\x89PNG")
+
+    # Out-of-bounds page rejected
+    bad_page = client.get(f"/api/v1/documents/{doc_id}/pages/3")
+    assert bad_page.status_code == 400
+    zero_page = client.get(f"/api/v1/documents/{doc_id}/pages/0")
+    assert zero_page.status_code == 400
+
+    # Deactivate document -> preview access blocked (403)
+    deact = client.patch(
+        f"/api/v1/documents/{doc_id}/status",
+        headers=headers,
+        json={"is_active": False},
+    )
+    assert deact.status_code == 200
+    assert client.get(f"/api/v1/documents/{doc_id}/file").status_code == 403
+    assert client.get(f"/api/v1/documents/{doc_id}/pages/1").status_code == 403
+
+    # Delete document -> 404
+    del_resp = client.delete(f"/api/v1/documents/{doc_id}", headers=headers)
+    assert del_resp.status_code == 204
+    assert client.get(f"/api/v1/documents/{doc_id}/file").status_code == 404
+    assert client.get(f"/api/v1/documents/{doc_id}/pages/1").status_code == 404

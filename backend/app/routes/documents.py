@@ -2,7 +2,8 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -17,9 +18,11 @@ from ..schemas import (
 from ..services.auth_service import get_current_admin
 from ..services.document_service import (
     delete_document,
+    get_accessible_document_file,
     get_document_by_id,
     list_documents,
     process_pdf_upload,
+    render_document_page_png,
     update_document_status,
 )
 
@@ -159,3 +162,49 @@ def remove_document(
 ) -> None:
     """Delete a document, its extracted chunks, and its stored PDF file."""
     delete_document(db=db, document_id=document_id)
+
+
+@router.get(
+    "/{document_id}/file",
+    summary="Stream an active PDF document for preview",
+)
+def get_document_file(
+    document_id: int,
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    """Serve the PDF file for an active document without exposing server paths."""
+    document, file_path = get_accessible_document_file(db=db, document_id=document_id)
+    return FileResponse(
+        path=str(file_path),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="{document.filename}"',
+        },
+    )
+
+
+@router.get(
+    "/{document_id}/pages/{page_number}",
+    summary="Render a specific PDF page as PNG for source preview",
+)
+def get_document_page(
+    document_id: int,
+    page_number: int,
+    zoom: float = Query(default=1.5, ge=0.5, le=3.0),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Render a 1-indexed page of an active PDF document as a PNG image."""
+    png_bytes, total_pages = render_document_page_png(
+        db=db,
+        document_id=document_id,
+        page_number=page_number,
+        zoom=zoom,
+    )
+    return Response(
+        content=png_bytes,
+        media_type="image/png",
+        headers={
+            "X-Total-Pages": str(total_pages),
+            "Cache-Control": "private, max-age=300",
+        },
+    )

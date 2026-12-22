@@ -310,3 +310,63 @@ def delete_document(db: Session, document_id: int) -> None:
         file_path.unlink(missing_ok=True)
 
     get_retrieval_service().remove_document_from_index(document_id)
+
+
+def get_accessible_document_file(db: Session, document_id: int) -> Tuple[Document, Path]:
+    """Return an active document and its validated local file path without exposing paths."""
+    document = get_document_by_id(db, document_id)
+    if not document.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Document is inactive and unavailable for preview.",
+        )
+
+    upload_root = _get_upload_dir().resolve()
+    resolved_path = Path(document.file_path).resolve()
+    try:
+        resolved_path.relative_to(upload_root)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document file is unavailable.",
+        ) from exc
+
+    if not resolved_path.exists() or not resolved_path.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document file is unavailable.",
+        )
+
+    return document, resolved_path
+
+
+def render_document_page_png(
+    db: Session,
+    document_id: int,
+    page_number: int,
+    zoom: float = 1.5,
+) -> Tuple[bytes, int]:
+    """Render a single 1-indexed PDF page to PNG bytes using PyMuPDF."""
+    document, file_path = get_accessible_document_file(db, document_id)
+    safe_zoom = max(0.5, min(3.0, float(zoom)))
+
+    try:
+        pdf_doc = fitz.open(str(file_path))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to open PDF document for preview.",
+        ) from exc
+
+    try:
+        total_pages = pdf_doc.page_count
+        if page_number < 1 or page_number > total_pages:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Page number must be between 1 and {total_pages}.",
+            )
+        page = pdf_doc.load_page(page_number - 1)
+        pix = page.get_pixmap(matrix=fitz.Matrix(safe_zoom, safe_zoom), alpha=False)
+        return pix.tobytes("png"), total_pages
+    finally:
+        pdf_doc.close()

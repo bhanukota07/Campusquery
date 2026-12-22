@@ -84,6 +84,11 @@ export const listDocuments = ({ active_only, doc_key } = {}) => {
 
 export const getDocument = (id) => request(`/documents/${id}`);
 
+export const getDocumentFileUrl = (id) => `${API}/documents/${encodeURIComponent(id)}/file`;
+
+export const getDocumentPageUrl = (id, pageNumber, zoom = 1.5) =>
+  `${API}/documents/${encodeURIComponent(id)}/pages/${pageNumber}?zoom=${zoom}`;
+
 export const uploadDocument = (file, { doc_key = null, deactivate_previous = true } = {}) => {
   const formData = new FormData();
   formData.append("file", file);
