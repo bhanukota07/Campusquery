@@ -1,3 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+}
 
 * {
   margin: 0;
@@ -5,7 +10,17 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
-  font-family: 'Inter', Arial, Helvetica, sans-serif;
-  background: #eef2ff;
+  font-family: 'Inter', 'Noto Sans Telugu', system-ui, sans-serif;
+  background: #F8FAFC;
+  color: #172033;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
 }

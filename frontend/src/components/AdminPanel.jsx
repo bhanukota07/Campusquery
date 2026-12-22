@@ -62,6 +62,7 @@ function LoginForm({ onLogin }) {
 
 function DocumentsTab({ onChanged, onUnauthorized }) {
   const [docs, setDocs] = useState([]);
+  const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -139,6 +140,15 @@ function DocumentsTab({ onChanged, onUnauthorized }) {
     }
   };
 
+  const visibleDocs = docs.filter((d) => {
+    const needle = search.trim().toLowerCase();
+    if (!needle) return true;
+    return (
+      (d.filename || "").toLowerCase().includes(needle) ||
+      (d.doc_key || "").toLowerCase().includes(needle)
+    );
+  });
+
   return (
     <div>
       <form className="admin-upload" onSubmit={onUpload}>
@@ -163,6 +173,16 @@ function DocumentsTab({ onChanged, onUnauthorized }) {
       {error && <p className="error-message">{error}</p>}
 
       <h3 className="admin-section-title">Uploaded Documents</h3>
+      {docs.length > 0 && (
+        <input
+          className="table-search"
+          type="search"
+          placeholder="Search documents by file or key..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search documents"
+        />
+      )}
       <div className="table-wrap">
       <table className="admin-table">
         <thead>
@@ -177,7 +197,7 @@ function DocumentsTab({ onChanged, onUnauthorized }) {
           </tr>
         </thead>
         <tbody>
-          {docs.map((d) => (
+          {visibleDocs.map((d) => (
             <tr key={d.id}>
               <td>{d.filename}</td>
               <td>{d.doc_key}</td>
@@ -195,9 +215,11 @@ function DocumentsTab({ onChanged, onUnauthorized }) {
               </td>
             </tr>
           ))}
-          {docs.length === 0 && (
+          {visibleDocs.length === 0 && (
             <tr>
-              <td colSpan="7" className="empty-state">No documents uploaded yet.</td>
+              <td colSpan="7" className="empty-state">
+                {docs.length === 0 ? "No documents uploaded yet." : "No documents match this search."}
+              </td>
             </tr>
           )}
         </tbody>
@@ -531,6 +553,7 @@ function UnansweredTab({ onChanged, onUnauthorized }) {
 
 function FeedbackTab({ onUnauthorized }) {
   const [items, setItems] = useState([]);
+  const [search, setSearch] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -550,6 +573,16 @@ function FeedbackTab({ onUnauthorized }) {
       {error && <p className="error-message">{error}</p>}
 
       <h3 className="admin-section-title">Student Feedback</h3>
+      {items.length > 0 && (
+        <input
+          className="table-search"
+          type="search"
+          placeholder="Search feedback by question or source..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search feedback"
+        />
+      )}
       <div className="table-wrap">
       <table className="admin-table">
         <thead>
@@ -562,7 +595,16 @@ function FeedbackTab({ onUnauthorized }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((f) => (
+          {items
+            .filter((f) => {
+              const needle = search.trim().toLowerCase();
+              if (!needle) return true;
+              return (
+                (f.question || "").toLowerCase().includes(needle) ||
+                (f.source_filename || "").toLowerCase().includes(needle)
+              );
+            })
+            .map((f) => (
             <tr key={f.id}>
               <td>{f.question}</td>
               <td>{"★".repeat(f.rating)}{"☆".repeat(5 - f.rating)}</td>
