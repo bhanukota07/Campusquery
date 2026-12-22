@@ -1,3 +1,4 @@
+
 """Retrieval service interface for integrating Member 3's AI/FAISS module."""
 
 from abc import ABC, abstractmethod
@@ -5,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
+
 
 FIXED_FALLBACK_ANSWER = (
     "I'm sorry, I couldn't find verified information in the uploaded campus "
@@ -22,6 +24,8 @@ class RetrievedPassage:
     document_id: Optional[int] = None
     version: Optional[int] = None
     score: Optional[float] = None
+    verification_status: Optional[str] = None
+    caution: Optional[str] = None
 
 
 @dataclass
@@ -35,12 +39,7 @@ class RetrievalResponse:
 
 
 class BaseRetrievalService(ABC):
-    """Abstract interface that Member 3's AI + FAISS module should implement.
-
-    Keeping this contract separate allows the backend routes and database layer
-    to stay decoupled from the internal function names and vector store logic
-    chosen by the AI module.
-    """
+    """Interface for the AI + FAISS retrieval implementation."""
 
     is_integrated: bool = False
 
@@ -51,15 +50,14 @@ class BaseRetrievalService(ABC):
         db: Session,
         top_k: int = 3,
     ) -> RetrievalResponse:
-        """Retrieve relevant active document passages and generate a grounded answer."""
+        """Retrieve relevant active document passages."""
 
-    def index_document(self, document_id: int, chunks: List[Dict[str, Any]]) -> None:
-        """Hook called after PDF extraction or reactivation so the AI module can update its FAISS index.
-
-        Each item in ``chunks`` contains:
-        ``chunk_id`` (int), ``document_id`` (int), ``filename`` (str), ``version`` (int),
-        ``page_number`` (int, 1-indexed), ``chunk_index`` (int), and ``content`` (str).
-        """
+    def index_document(
+        self,
+        document_id: int,
+        chunks: List[Dict[str, Any]],
+    ) -> None:
+        """Hook called after PDF extraction or document reactivation."""
         return None
 
     def remove_document_from_index(self, document_id: int) -> None:
@@ -68,11 +66,7 @@ class BaseRetrievalService(ABC):
 
 
 class PlaceholderRetrievalService(BaseRetrievalService):
-    """Default stub used until Member 3's AI retrieval module is connected.
-
-    Does not implement a duplicate AI engine; always returns the fixed fallback
-    so unanswered questions are logged cleanly without fabricated answers.
-    """
+    """Fallback service used when the AI retrieval module is unavailable."""
 
     is_integrated: bool = False
 
@@ -99,6 +93,6 @@ def get_retrieval_service() -> BaseRetrievalService:
 
 
 def set_retrieval_service(service: BaseRetrievalService) -> None:
-    """Swap in Member 3's AI retrieval service implementation at startup or in tests."""
+    """Set the active retrieval service."""
     global _retrieval_service
     _retrieval_service = service

@@ -10,6 +10,28 @@ import {
 } from "./services/api";
 import AdminPanel from "./components/AdminPanel";
 
+// Convert backend verification codes into student-friendly labels.
+const getVerificationLabel = (status) => {
+  const labels = {
+    official_page_claim: "Official website claim — not independently verified",
+    official_page_claim_with_revision_warning:
+      "Official website claim — revision warning",
+    official_page_claim_verify_terms:
+      "Official website claim — check applicable terms",
+    official_page_claim_verify_current:
+      "Current status needs confirmation",
+    official_page_claim_caution:
+      "Official website claim — use caution",
+    not_verified_or_dynamic:
+      "Unverified or dynamic information — confirm with college",
+    document_match:
+      "Relevant uploaded document found — check the source",
+    unknown: "Verification status unavailable",
+  };
+
+  return labels[status] || labels.unknown;
+};
+
 function App() {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
@@ -32,7 +54,7 @@ function App() {
     "Where can I find the exam timetable?",
   ];
 
-  // Send a message to the real backend
+  // Send a question to the backend.
   const sendMessage = async (text) => {
     if (!text.trim() || isLoading) return;
 
@@ -49,6 +71,7 @@ function App() {
         question: data.question || userQuestion,
         answer: data.answer,
         grounded: data.grounded,
+        answerStatus: data.answer_status || "unknown",
         sources: data.sources || [],
         note: data.note,
         feedback: null,
@@ -67,18 +90,22 @@ function App() {
     }
   };
 
-  // Save feedback to the backend and reflect it in the current chat
+  // Save feedback.
   const giveFeedback = async (messageIndex, value) => {
     const message = messages[messageIndex];
+
     if (!message || message.feedback) return;
 
     setMessages((previous) =>
       previous.map((msg, index) =>
-        index === messageIndex ? { ...msg, feedback: value } : msg
+        index === messageIndex
+          ? { ...msg, feedback: value }
+          : msg
       )
     );
 
     const firstSource = message.sources?.[0];
+
     try {
       await submitFeedback({
         question: message.question,
@@ -88,11 +115,11 @@ function App() {
         page_number: firstSource?.page_number || null,
       });
     } catch {
-      // Feedback is best-effort; don't disrupt the chat on failure.
+      // Feedback failure should not interrupt the chat.
     }
   };
 
-  // Clear chat
+  // Clear chat.
   const clearChat = () => {
     setMessages([]);
     setQuestion("");
@@ -116,6 +143,7 @@ function App() {
           >
             💬 Ask a Question
           </button>
+
           <button
             className={view === "admin" ? "active" : ""}
             onClick={() => setView("admin")}
@@ -146,183 +174,219 @@ function App() {
           />
           </div>
         ) : (
-        <>
-        <header className="topbar">
-          <h3>Student Help Desk</h3>
+          <>
+            <header className="topbar">
+              <h3>Student Help Desk</h3>
 
-          <div className="topbar-right">
-            <select
-              value={language}
-              onChange={(event) => setLanguage(event.target.value)}
-            >
-              <option value="English">English</option>
-              <option value="తెలుగు">తెలుగు</option>
-            </select>
+              <div className="topbar-right">
+                <select
+                  value={language}
+                  onChange={(event) =>
+                    setLanguage(event.target.value)
+                  }
+                >
+                  <option value="English">English</option>
+                  <option value="తెలుగు">తెలుగు</option>
+                </select>
 
-            <span className="status">● Online</span>
-          </div>
-        </header>
-
-        <section className="chat-content">
-          {messages.length === 0 && !isLoading ? (
-            <div className="welcome">
-              <div className="welcome-icon">🎓</div>
-
-              <h1>Hello, Student!</h1>
-
-              <p>
-                Welcome to CampusQuery. Ask me anything about
-                college fees, certificates, timetables and hostel rules.
-              </p>
-
-              <h3>Suggested Questions</h3>
-
-              <div className="suggestions">
-                {suggestedQuestions.map((item, index) => (
-                  <button
-                    key={index}
-                    onClick={() => sendMessage(item)}
-                    disabled={isLoading}
-                  >
-                    {item} →
-                  </button>
-                ))}
+                <span className="status">● Online</span>
               </div>
-            </div>
-          ) : (
-            <div className="messages">
-              {messages.map((message, index) => (
-                <div key={index}>
-                  <div className="user-message">
-                    {message.question}
-                  </div>
+            </header>
 
-                  <div className="bot-message">
-                    <strong>🎓 CampusQuery</strong>
+            <section className="chat-content">
+              {messages.length === 0 && !isLoading ? (
+                <div className="welcome">
+                  <div className="welcome-icon">🎓</div>
 
-                    <p>{message.answer}</p>
+                  <h1>Hello, Student!</h1>
 
-                    {message.grounded &&
-                      message.sources.length > 0 && (
-                        <div className="source-card">
-                          <strong>📄 Information Sources</strong>
+                  <p>
+                    Welcome to CampusQuery. Ask me anything about
+                    college fees, certificates, timetables and
+                    hostel rules.
+                  </p>
 
-                          {message.sources.map((source, sourceIndex) => (
-                            <div key={sourceIndex}>
-                              <p>
-                                <strong>Document:</strong>{" "}
-                                {source.filename}
-                              </p>
+                  <h3>Suggested Questions</h3>
 
-                              <span>
-                                Page {source.page_number}
-                                {source.score != null &&
-                                  ` · match ${Math.round(source.score * 100)}%`}
-                              </span>
-
-                              {source.passage && (
-                                <p>{source.passage}</p>
-                              )}
-
-                              {sourceIndex <
-                                message.sources.length - 1 && <hr />}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                    <small>
-                      {message.grounded
-                        ? "Answer supported by uploaded documents."
-                        : "No verified supporting document was found."}
-                    </small>
-
-                    {message.note && (
-                      <p className="backend-note">
-                        {message.note}
-                      </p>
-                    )}
-
-                    <div className="feedback">
-                      <p>Was this answer helpful?</p>
-
+                  <div className="suggestions">
+                    {suggestedQuestions.map((item, index) => (
                       <button
-                        className={
-                          message.feedback === "helpful"
-                            ? "selected"
-                            : ""
-                        }
-                        onClick={() =>
-                          giveFeedback(index, "helpful")
-                        }
+                        key={index}
+                        onClick={() => sendMessage(item)}
+                        disabled={isLoading}
                       >
-                        👍 Helpful
+                        {item} →
                       </button>
-
-                      <button
-                        className={
-                          message.feedback === "not-helpful"
-                            ? "selected"
-                            : ""
-                        }
-                        onClick={() =>
-                          giveFeedback(index, "not-helpful")
-                        }
-                      >
-                        👎 Not Helpful
-                      </button>
-                    </div>
+                    ))}
                   </div>
                 </div>
-              ))}
+              ) : (
+                <div className="messages">
+                  {messages.map((message, index) => (
+                    <div key={index}>
+                      <div className="user-message">
+                        {message.question}
+                      </div>
 
-              {isLoading && (
-                <div className="bot-message">
-                  <strong>🎓 CampusQuery</strong>
-                  <p>Thinking... Please wait.</p>
+                      <div className="bot-message">
+                        <strong>🎓 CampusQuery</strong>
+
+                        <p>{message.answer}</p>
+
+                        {message.grounded &&
+                          message.sources.length > 0 && (
+                            <div className="source-card">
+                              <strong>
+                                📄 Information Sources
+                              </strong>
+
+                              {message.sources.map(
+                                (source, sourceIndex) => (
+                                  <div key={sourceIndex}>
+                                    <p>
+                                      <strong>Document:</strong>{" "}
+                                      {source.filename}
+                                    </p>
+
+                                    <span>
+                                      {source.filename ===
+                                      "Raghu College Knowledge Base"
+                                        ? `FAQ entry ${source.page_number}`
+                                        : `Page ${source.page_number}`}
+
+                                      {source.score != null &&
+                                        ` · match ${Math.round(
+                                          source.score * 100
+                                        )}%`}
+                                    </span>
+
+                                    {source.verification_status && (
+                                      <p className="verification-label">
+                                        <strong>Source status:</strong>{" "}
+                                        {getVerificationLabel(
+                                          source.verification_status
+                                        )}
+                                      </p>
+                                    )}
+
+                                    {source.passage && (
+                                      <p>{source.passage}</p>
+                                    )}
+
+                                    {source.caution && (
+                                      <p className="verification-label">
+                                        <strong>Important note:</strong>{" "}
+                                        {source.caution}
+                                      </p>
+                                    )}
+
+                                    {sourceIndex <
+                                      message.sources.length - 1 && (
+                                      <hr />
+                                    )}
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          )}
+
+                        <p className="verification-label">
+                          <strong>Answer status:</strong>{" "}
+                          {getVerificationLabel(
+                            message.answerStatus
+                          )}
+                        </p>
+
+                        {message.note && (
+                          <p className="backend-note">
+                            {message.note}
+                          </p>
+                        )}
+
+                        <div className="feedback">
+                          <p>Was this answer helpful?</p>
+
+                          <button
+                            className={
+                              message.feedback === "helpful"
+                                ? "selected"
+                                : ""
+                            }
+                            onClick={() =>
+                              giveFeedback(index, "helpful")
+                            }
+                            disabled={!!message.feedback}
+                          >
+                            👍 Helpful
+                          </button>
+
+                          <button
+                            className={
+                              message.feedback === "not-helpful"
+                                ? "selected"
+                                : ""
+                            }
+                            onClick={() =>
+                              giveFeedback(index, "not-helpful")
+                            }
+                            disabled={!!message.feedback}
+                          >
+                            👎 Not Helpful
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  {isLoading && (
+                    <div className="bot-message">
+                      <strong>🎓 CampusQuery</strong>
+                      <p>Thinking... Please wait.</p>
+                    </div>
+                  )}
+
+                  <div ref={bottomRef} />
                 </div>
               )}
+            </section>
 
-              <div ref={bottomRef} />
+            <div className="input-container">
+              {error && (
+                <p className="error-message">
+                  ⚠️ {error}
+                </p>
+              )}
+
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  sendMessage(question);
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder="Ask your college-related question..."
+                  value={question}
+                  onChange={(event) =>
+                    setQuestion(event.target.value)
+                  }
+                  disabled={isLoading}
+                />
+
+                <button
+                  type="submit"
+                  disabled={!question.trim() || isLoading}
+                >
+                  {isLoading ? "Sending..." : "Send ↑"}
+                </button>
+              </form>
+
+              <p>
+                Selected language: {language} | Answers are
+                retrieved from the backend.
+              </p>
             </div>
-          )}
-        </section>
-
-        <div className="input-container">
-          {error && (
-            <p className="error-message">
-              ⚠️ {error}
-            </p>
-          )}
-
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              sendMessage(question);
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Ask your college-related question..."
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              disabled={isLoading}
-            />
-
-            <button
-              type="submit"
-              disabled={!question.trim() || isLoading}
-            >
-              {isLoading ? "Sending..." : "Send ↑"}
-            </button>
-          </form>
-
-          <p>
-            Selected language: {language} | Answers are retrieved
-            from the backend.
-          </p>
-        </div>
-        </>
+          </>
         )}
       </main>
     </div>

@@ -1,3 +1,4 @@
+
 """Pydantic schemas for CampusQuery API requests and responses."""
 
 from datetime import datetime
@@ -110,27 +111,44 @@ class DocumentStatusUpdate(BaseModel):
 class ChatRequest(BaseModel):
     """Incoming student question."""
 
-    question: str = Field(..., min_length=1, max_length=2000, description="User question")
-    top_k: int = Field(default=3, ge=1, le=10, description="Maximum passages to retrieve")
+    question: str = Field(
+        ...,
+        min_length=1,
+        max_length=2000,
+        description="User question",
+    )
+
+    top_k: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+        description="Maximum passages to retrieve",
+    )
 
     @field_validator("question")
     @classmethod
     def validate_non_blank_question(cls, value: str) -> str:
         stripped = value.strip()
+
         if not stripped:
             raise ValueError("Question must not be blank.")
+
         return stripped
 
 
 class SourceCitation(BaseModel):
-    """Grounded source citation returned with a successful chat answer."""
+    """Source citation with verification metadata."""
 
-    filename: str = Field(..., description="Source PDF filename")
-    page_number: int = Field(..., ge=1, description="1-indexed page number")
-    passage: str = Field(..., description="Relevant passage from the document")
+    filename: str = Field(..., description="Source document filename")
+    page_number: int = Field(..., ge=1, description="Page number or FAQ entry ID")
+    passage: str = Field(..., description="Relevant source passage")
+
     document_id: Optional[int] = None
     version: Optional[int] = None
     score: Optional[float] = None
+
+    verification_status: Optional[str] = None
+    caution: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -138,9 +156,19 @@ class ChatResponse(BaseModel):
 
     question: str
     answer: str
+
+    # Retained for compatibility with the existing frontend.
     grounded: bool
+
     sources: List[SourceCitation] = Field(default_factory=list)
+
     note: Optional[str] = None
+
+    # Describes the verification state of the answer.
+    answer_status: str = Field(
+        default="unknown",
+        description="Verification classification of the answer",
+    )
 
 
 # --- Feedback ---
@@ -151,7 +179,12 @@ class FeedbackCreate(BaseModel):
 
     question: str = Field(..., min_length=1, max_length=2000)
     answer: str = Field(..., min_length=1, max_length=5000)
-    rating: int = Field(..., ge=1, le=5, description="Rating from 1 (poor) to 5 (excellent)")
+    rating: int = Field(
+        ...,
+        ge=1,
+        le=5,
+        description="Rating from 1 (poor) to 5 (excellent)",
+    )
     comment: Optional[str] = Field(default=None, max_length=2000)
     source_filename: Optional[str] = Field(default=None, max_length=255)
     page_number: Optional[int] = Field(default=None, ge=1)
@@ -160,8 +193,10 @@ class FeedbackCreate(BaseModel):
     @classmethod
     def validate_non_blank_text(cls, value: str) -> str:
         stripped = value.strip()
+
         if not stripped:
             raise ValueError("Field must not be blank.")
+
         return stripped
 
 
