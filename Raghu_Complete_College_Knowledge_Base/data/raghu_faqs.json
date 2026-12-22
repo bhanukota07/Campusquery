@@ -1,0 +1,1548 @@
+[
+  {
+    "id": 1,
+    "category": "profile",
+    "question": "What is the current official name shown on the college website?",
+    "answer": "Raghu Engineering College.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 2,
+    "category": "profile",
+    "question": "What does RIT stand for?",
+    "answer": "Raghu Institute of Technology.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 3,
+    "category": "profile",
+    "question": "Where is the college located?",
+    "answer": "Dakamarri, Bheemunipatnam Mandal, Visakhapatnam District, Andhra Pradesh – 531162.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 4,
+    "category": "profile",
+    "question": "What is the college PIN code?",
+    "answer": "531162.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 5,
+    "category": "profile",
+    "question": "Which educational society sponsors the institution?",
+    "answer": "Raghu Educational Society.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 6,
+    "category": "profile",
+    "question": "When was Raghu Educational Society formed?",
+    "answer": "The institutional DPR states that Raghu Educational Society was formed in 1996.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 7,
+    "category": "profile",
+    "question": "When was Raghu Engineering College established?",
+    "answer": "The official college profile and JNTUGV portal list 2001.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 8,
+    "category": "profile",
+    "question": "When was Raghu Institute of Technology established?",
+    "answer": "The institutional DPR says 2007.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 9,
+    "category": "profile",
+    "question": "When was Raghu Institute of Technology merged with Raghu Engineering College?",
+    "answer": "The institutional DPR says the merger took effect from academic year 2023-24, with the institutions running as one unit.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 10,
+    "category": "profile",
+    "question": "Who is the Chairman of Raghu Educational Society?",
+    "answer": "Raghu Kalidindi.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 11,
+    "category": "profile",
+    "question": "Who is the Secretary of Raghu Educational Society?",
+    "answer": "Rama Devi Kalidindi.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 12,
+    "category": "profile",
+    "question": "Who is the Vice-Chairman of Raghu Educational Society?",
+    "answer": "Rahul Kalidindi.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 13,
+    "category": "profile",
+    "question": "What is the official website?",
+    "answer": "https://www.raghuenggcollege.com/",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 14,
+    "category": "profile",
+    "question": "What is the EAPCET college code displayed on the fee page?",
+    "answer": "RAGU.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 15,
+    "category": "profile",
+    "question": "What is the general email displayed by the college?",
+    "answer": "info@raghuenggcollege.in.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 16,
+    "category": "profile",
+    "question": "What are the admissions contact numbers?",
+    "answer": "+91 9515127092, +91 9885766942, and 08922-248001/248002.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 17,
+    "category": "profile",
+    "question": "What is the Training and Placements contact number displayed?",
+    "answer": "8297355115.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 18,
+    "category": "profile",
+    "question": "What is the address of the college?",
+    "answer": "Dakamarri, Bheemunipatnam Mandal, Visakhapatnam District, Andhra Pradesh – 531162.",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 19,
+    "category": "accreditation",
+    "question": "Is the college approved by AICTE?",
+    "answer": "The official website states that the college is approved by AICTE.",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 20,
+    "category": "accreditation",
+    "question": "Which university is the college affiliated to?",
+    "answer": "The official website states permanent affiliation to JNTU-GV, Vizianagaram.",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 21,
+    "category": "accreditation",
+    "question": "Is the college autonomous?",
+    "answer": "Yes. The official website and JNTUGV portal identify it as autonomous.",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 22,
+    "category": "accreditation",
+    "question": "What NAAC grade is displayed?",
+    "answer": "The official website displays NAAC A+. The DPR states the Raghu Engineering College A+ grade is valid until 30 April 2028.",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 23,
+    "category": "accreditation",
+    "question": "Which programmes are named in the NBA reaccreditation banner?",
+    "answer": "Civil, Mechanical, Electronics and Communication Engineering, and Computer Science and Engineering.",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 24,
+    "category": "accreditation",
+    "question": "What UGC recognition categories are displayed?",
+    "answer": "UGC 12(B) and 2(f).",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 25,
+    "category": "accreditation",
+    "question": "Which ISO certifications are displayed?",
+    "answer": "ISO 9001:2015 and ISO 14001:2015.",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 26,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Computer Science and Engineering?",
+    "answer": "Yes. The official courses page lists B.Tech in Computer Science and Engineering with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 27,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Computer Science and Engineering (Data Science)?",
+    "answer": "Yes. The official courses page lists B.Tech in Computer Science and Engineering (Data Science) with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 28,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Computer Science and Engineering (Artificial Intelligence and Machine Learning)?",
+    "answer": "Yes. The official courses page lists B.Tech in Computer Science and Engineering (Artificial Intelligence and Machine Learning) with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 29,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Computer Science and Engineering (Cyber Security)?",
+    "answer": "Yes. The official courses page lists B.Tech in Computer Science and Engineering (Cyber Security) with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 30,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Computer Science and Engineering (Internet of Things)?",
+    "answer": "Yes. The official courses page lists B.Tech in Computer Science and Engineering (Internet of Things) with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 31,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Electronics and Communication Engineering?",
+    "answer": "Yes. The official courses page lists B.Tech in Electronics and Communication Engineering with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 32,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Mechanical Engineering?",
+    "answer": "Yes. The official courses page lists B.Tech in Mechanical Engineering with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 33,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Electrical and Electronics Engineering?",
+    "answer": "Yes. The official courses page lists B.Tech in Electrical and Electronics Engineering with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 34,
+    "category": "academics",
+    "question": "Does the college offer B.Tech in Civil Engineering?",
+    "answer": "Yes. The official courses page lists B.Tech in Civil Engineering with a duration of 4 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 35,
+    "category": "academics",
+    "question": "Does the college list M.Tech in Computer Science and Engineering?",
+    "answer": "Yes. The official courses page lists M.Tech in Computer Science and Engineering with a duration of 2 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 36,
+    "category": "academics",
+    "question": "Does the college list M.Tech in Power Electronics?",
+    "answer": "Yes. The official courses page lists M.Tech in Power Electronics with a duration of 2 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 37,
+    "category": "academics",
+    "question": "Does the college list M.Tech in Embedded Systems and VLSI?",
+    "answer": "Yes. The official courses page lists M.Tech in Embedded Systems and VLSI with a duration of 2 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 38,
+    "category": "academics",
+    "question": "Does the college list M.Tech in Machine Design?",
+    "answer": "Yes. The official courses page lists M.Tech in Machine Design with a duration of 2 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 39,
+    "category": "academics",
+    "question": "Does the college list M.Tech in CAD/CAM?",
+    "answer": "Yes. The official courses page lists M.Tech in CAD/CAM with a duration of 2 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 40,
+    "category": "academics",
+    "question": "Does the college list M.Tech in Embedded Systems?",
+    "answer": "Yes. The official courses page lists M.Tech in Embedded Systems with a duration of 2 years.",
+    "source_ids": [
+      "S4"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 41,
+    "category": "academics",
+    "question": "Where can students find academic calendars?",
+    "answer": "Use the Academic Year Calendars section on the official website.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 42,
+    "category": "academics",
+    "question": "Where can students find academic regulations?",
+    "answer": "Use the Academic Regulation section under Evaluation on the official website.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 43,
+    "category": "academics",
+    "question": "Where can students find exam notifications and timetables?",
+    "answer": "Use Exam Notifications and Exam Time Tables under Evaluation on the official website.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 44,
+    "category": "academics",
+    "question": "Where can students find examination results?",
+    "answer": "Use the Exam Results link under Evaluation on the official website.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  },
+  {
+    "id": 45,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Computer Science and Engineering under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for Computer Science and Engineering under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 46,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Computer Science and Engineering under Category-B Management?",
+    "answer": "The official fee page displays ₹200,000 per year for Computer Science and Engineering under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 47,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Computer Science and Engineering under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for Computer Science and Engineering under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 48,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Artificial Intelligence and Machine Learning under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Artificial Intelligence and Machine Learning under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 49,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Artificial Intelligence and Machine Learning under Category-B Management?",
+    "answer": "The official fee page displays ₹200,000 per year for CSE Artificial Intelligence and Machine Learning under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 50,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Artificial Intelligence and Machine Learning under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Artificial Intelligence and Machine Learning under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 51,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Data Science under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Data Science under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 52,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Data Science under Category-B Management?",
+    "answer": "The official fee page displays ₹200,000 per year for CSE Data Science under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 53,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Data Science under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Data Science under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 54,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Cyber Security under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Cyber Security under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 55,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Cyber Security under Category-B Management?",
+    "answer": "The official fee page displays ₹180,000 per year for CSE Cyber Security under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 56,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Cyber Security under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Cyber Security under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 57,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Internet of Things under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Internet of Things under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 58,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Internet of Things under Category-B Management?",
+    "answer": "The official fee page displays ₹180,000 per year for CSE Internet of Things under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 59,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for CSE Internet of Things under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for CSE Internet of Things under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 60,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Electronics and Communication Engineering under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for Electronics and Communication Engineering under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 61,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Electronics and Communication Engineering under Category-B Management?",
+    "answer": "The official fee page displays ₹150,000 per year for Electronics and Communication Engineering under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 62,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Electronics and Communication Engineering under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for Electronics and Communication Engineering under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 63,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Electrical and Electronics Engineering under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for Electrical and Electronics Engineering under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 64,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Electrical and Electronics Engineering under Category-B Management?",
+    "answer": "The official fee page displays ₹100,000 per year for Electrical and Electronics Engineering under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 65,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Electrical and Electronics Engineering under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for Electrical and Electronics Engineering under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 66,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Mechanical Engineering under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for Mechanical Engineering under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 67,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Mechanical Engineering under Category-B Management?",
+    "answer": "The official fee page displays ₹100,000 per year for Mechanical Engineering under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 68,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Mechanical Engineering under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for Mechanical Engineering under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 69,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Civil Engineering under Category-A Convenor?",
+    "answer": "The official fee page displays ₹80,800 per year for Civil Engineering under Category-A Convenor. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 70,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Civil Engineering under Category-B Management?",
+    "answer": "The official fee page displays ₹100,000 per year for Civil Engineering under Category-B Management. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 71,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for Civil Engineering under Lateral Entry?",
+    "answer": "The official fee page displays ₹80,800 per year for Civil Engineering under Lateral Entry. Confirm the applicable academic year and current AFRC-approved amount with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": "The fee page notes possible revision from AY 2026-27."
+  },
+  {
+    "id": 72,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for M.Tech CAD-CAM?",
+    "answer": "The official fee page displays ₹50,000 per year. Confirm the current academic-year fee with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": null
+  },
+  {
+    "id": 73,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for M.Tech Computer Science Engineering?",
+    "answer": "The official fee page displays ₹50,000 per year. Confirm the current academic-year fee with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": null
+  },
+  {
+    "id": 74,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for M.Tech Machine Design?",
+    "answer": "The official fee page displays ₹50,000 per year. Confirm the current academic-year fee with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": null
+  },
+  {
+    "id": 75,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for M.Tech Embedded Systems?",
+    "answer": "The official fee page displays ₹50,000 per year. Confirm the current academic-year fee with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": null
+  },
+  {
+    "id": 76,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for M.Tech Embedded Systems and VLSI?",
+    "answer": "The official fee page displays ₹50,000 per year. Confirm the current academic-year fee with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": null
+  },
+  {
+    "id": 77,
+    "category": "fees",
+    "question": "What annual tuition fee is displayed for M.Tech Power Electronics?",
+    "answer": "The official fee page displays ₹50,000 per year. Confirm the current academic-year fee with admissions.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_with_revision_warning",
+    "caution": null
+  },
+  {
+    "id": 78,
+    "category": "scholarships",
+    "question": "What scholarship is displayed for AP EAPCET rank below 3000?",
+    "answer": "The fee page displays a 100% scholarship for students ranked below 3000 in AP EAPCET. Verify eligibility terms and current-year policy.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_verify_terms",
+    "caution": null
+  },
+  {
+    "id": 79,
+    "category": "scholarships",
+    "question": "What scholarship is displayed for AP EAPCET ranks 3000 to 5000?",
+    "answer": "The fee page displays a 50% scholarship for ranks from 3000 to 5000. Verify eligibility terms and current-year policy.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_verify_terms",
+    "caution": null
+  },
+  {
+    "id": 80,
+    "category": "scholarships",
+    "question": "Does the fee page mention state fee reimbursement?",
+    "answer": "Yes. It displays 100% for students eligible for Andhra Pradesh state government fee reimbursement. Verify actual eligibility and sanction.",
+    "source_ids": [
+      "S5"
+    ],
+    "verification_status": "official_page_claim_verify_terms",
+    "caution": null
+  },
+  {
+    "id": 81,
+    "category": "hostel",
+    "question": "How many beds are listed for the boys hostel?",
+    "answer": "The hostel page lists 700 beds for the boys hostel.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 82,
+    "category": "hostel",
+    "question": "How many beds are listed for the girls hostel?",
+    "answer": "The hostel page lists 450 beds for the girls hostel.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 83,
+    "category": "hostel",
+    "question": "What hostel facilities are listed?",
+    "answer": "The page lists Wi-Fi, gymnasium, laundry, reading rooms, newspapers and educational periodicals, 24-hour power supply, indoor/outdoor games, a medical room, dining hall and yoga sessions.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 84,
+    "category": "hostel",
+    "question": "What time is breakfast served in the hostel?",
+    "answer": "07:30 AM to 08:15 AM, according to the hostel page.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 85,
+    "category": "hostel",
+    "question": "What time is lunch served in the hostel?",
+    "answer": "11:30 AM to 01:30 PM, according to the hostel page.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 86,
+    "category": "hostel",
+    "question": "What time are hostel snacks served?",
+    "answer": "04:30 PM to 05:00 PM, according to the hostel page.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 87,
+    "category": "hostel",
+    "question": "What time is dinner served in the hostel?",
+    "answer": "07:30 PM to 08:30 PM, according to the hostel page.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 88,
+    "category": "hostel",
+    "question": "Are boys and girls hostels separate?",
+    "answer": "The hostel page describes separate boys and girls hostels.",
+    "source_ids": [
+      "S6"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 89,
+    "category": "infrastructure",
+    "question": "How many classrooms and tutorial rooms are listed?",
+    "answer": "The infrastructure page lists 73 classrooms and tutorial rooms.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 90,
+    "category": "infrastructure",
+    "question": "How many drawing halls are listed?",
+    "answer": "The infrastructure page lists 4 drawing halls.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 91,
+    "category": "infrastructure",
+    "question": "How many computer centres are listed?",
+    "answer": "The infrastructure page lists 3 computer centres.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 92,
+    "category": "infrastructure",
+    "question": "How many laboratories and workshops are listed?",
+    "answer": "The infrastructure page lists 77 laboratories and workshops.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 93,
+    "category": "infrastructure",
+    "question": "How many seminar halls are listed?",
+    "answer": "The infrastructure page lists 1 seminar hall.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 94,
+    "category": "infrastructure",
+    "question": "How many computers or terminals are listed?",
+    "answer": "The infrastructure page lists 816 computers or terminals.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 95,
+    "category": "infrastructure",
+    "question": "How many printers are listed?",
+    "answer": "The infrastructure page lists 80 printers.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 96,
+    "category": "infrastructure",
+    "question": "What internet capacity is listed on the infrastructure page?",
+    "answer": "The infrastructure page lists 1 Gbps internet capacity.",
+    "source_ids": [
+      "S8"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 97,
+    "category": "transport",
+    "question": "Does the college provide bus transportation?",
+    "answer": "Yes. The official transport page says the college operates bus transportation connecting areas in Visakhapatnam and Vizianagaram districts and Srikakulam town.",
+    "source_ids": [
+      "S7"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 98,
+    "category": "transport",
+    "question": "Are separate buses provided for first-year students?",
+    "answer": "The official transport page says separate buses and timings are provided for first-year students.",
+    "source_ids": [
+      "S7"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 99,
+    "category": "transport",
+    "question": "Where can I check bus routes and transport fees?",
+    "answer": "Use https://www.raghuenggcollege.com/transportation/ or contact the college transport office. Routes and fees can change.",
+    "source_ids": [
+      "S7"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 100,
+    "category": "student_life",
+    "question": "Is there a Sparks student club or activity?",
+    "answer": "The official Student Clubs page lists Sparks. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 101,
+    "category": "student_life",
+    "question": "Is there a RAIC student club or activity?",
+    "answer": "The official Student Clubs page lists RAIC. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 102,
+    "category": "student_life",
+    "question": "Is there a Creative Hub student club or activity?",
+    "answer": "The official Student Clubs page lists Creative Hub. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 103,
+    "category": "student_life",
+    "question": "Is there a IOT student club or activity?",
+    "answer": "The official Student Clubs page lists IOT. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 104,
+    "category": "student_life",
+    "question": "Is there a Broadcast student club or activity?",
+    "answer": "The official Student Clubs page lists Broadcast. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 105,
+    "category": "student_life",
+    "question": "Is there a Femspire student club or activity?",
+    "answer": "The official Student Clubs page lists Femspire. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 106,
+    "category": "student_life",
+    "question": "Is there a Photography student club or activity?",
+    "answer": "The official Student Clubs page lists Photography. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 107,
+    "category": "student_life",
+    "question": "Is there a Sports student club or activity?",
+    "answer": "The official Student Clubs page lists Sports. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 108,
+    "category": "student_life",
+    "question": "Is there a Culinary student club or activity?",
+    "answer": "The official Student Clubs page lists Culinary. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 109,
+    "category": "student_life",
+    "question": "Is there a Dance student club or activity?",
+    "answer": "The official Student Clubs page lists Dance. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 110,
+    "category": "student_life",
+    "question": "Is there a Music student club or activity?",
+    "answer": "The official Student Clubs page lists Music. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 111,
+    "category": "student_life",
+    "question": "Is there a Film student club or activity?",
+    "answer": "The official Student Clubs page lists Film. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 112,
+    "category": "student_life",
+    "question": "Is there a Fine Arts student club or activity?",
+    "answer": "The official Student Clubs page lists Fine Arts. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 113,
+    "category": "student_life",
+    "question": "Is there a Yoga student club or activity?",
+    "answer": "The official Student Clubs page lists Yoga. Check the club page or student coordinators for current membership and activity schedules.",
+    "source_ids": [
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 114,
+    "category": "student_life",
+    "question": "Does the college list NCC?",
+    "answer": "Yes. NCC is listed on the official website.",
+    "source_ids": [
+      "S1",
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 115,
+    "category": "student_life",
+    "question": "Does the college list NSS?",
+    "answer": "Yes. NSS is listed on the official website.",
+    "source_ids": [
+      "S1",
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 116,
+    "category": "student_life",
+    "question": "Does the college conduct sports activities?",
+    "answer": "Sports is listed on the official website. Check current schedules and facilities with the sports department.",
+    "source_ids": [
+      "S1",
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 117,
+    "category": "student_life",
+    "question": "Where can students find college news and events?",
+    "answer": "Use the News and Events sections on the official website.",
+    "source_ids": [
+      "S1",
+      "S9"
+    ],
+    "verification_status": "official_page_claim_verify_current",
+    "caution": null
+  },
+  {
+    "id": 118,
+    "category": "placements",
+    "question": "What placement figure is published on the homepage?",
+    "answer": "The homepage displays 6,887 placement offers in 128+ global corporates from 2022 to 2026. This is an institution-published aggregate and should not be treated as an individual placement guarantee.",
+    "source_ids": [
+      "S1",
+      "S2"
+    ],
+    "verification_status": "official_page_claim_caution",
+    "caution": null
+  },
+  {
+    "id": 119,
+    "category": "placements",
+    "question": "Which companies are displayed on the placement homepage?",
+    "answer": "The homepage displays names including Amazon, Amadeus, Cyient, Wipro, BYJU'S, WNS, IBM, Infosys, Accenture, Zensar, TCS, Pega, DXC, Flipkart, Tech Mahindra, Cognizant, Virtusa, Cisco, Capgemini, HCL, Zoho, Juspay, Vodafone and Efftronics.",
+    "source_ids": [
+      "S1",
+      "S2"
+    ],
+    "verification_status": "official_page_claim_caution",
+    "caution": null
+  },
+  {
+    "id": 120,
+    "category": "placements",
+    "question": "What is the placement office phone number displayed?",
+    "answer": "8297355115.",
+    "source_ids": [
+      "S1",
+      "S2"
+    ],
+    "verification_status": "official_page_claim_caution",
+    "caution": null
+  },
+  {
+    "id": 121,
+    "category": "placements",
+    "question": "Where can students find placement process information?",
+    "answer": "Use the Campus Recruitment Process and Company Offers sections under Placements on the official website.",
+    "source_ids": [
+      "S1",
+      "S2"
+    ],
+    "verification_status": "official_page_claim_caution",
+    "caution": null
+  },
+  {
+    "id": 122,
+    "category": "dynamic_or_support",
+    "question": "What is the current hostel fee?",
+    "answer": "The exact current hostel fee is not verified in this knowledge base. Contact the hostel office or admissions office.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 123,
+    "category": "dynamic_or_support",
+    "question": "What are the current college bus fees for my route?",
+    "answer": "Route-specific fees can change. Check the current transportation page or contact the transport office.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 124,
+    "category": "dynamic_or_support",
+    "question": "What are the current admission cutoffs?",
+    "answer": "Current branch-wise cutoffs are not verified here. Check the latest AP EAPCET counselling data and official admissions notice.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 125,
+    "category": "dynamic_or_support",
+    "question": "What is the current branch-wise sanctioned intake?",
+    "answer": "Use the latest AICTE Extension of Approval and current JNTUGV portal record. Do not rely on an older intake table.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 126,
+    "category": "dynamic_or_support",
+    "question": "Who are the current HODs and faculty members?",
+    "answer": "The current complete faculty/HOD roster is not included in this dataset. Use the relevant department page or contact the college.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 127,
+    "category": "dynamic_or_support",
+    "question": "What are the current college working hours?",
+    "answer": "Current daily working hours are not verified in this dataset. Confirm with the college office.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 128,
+    "category": "dynamic_or_support",
+    "question": "What is the current placement average package?",
+    "answer": "A current verified average package is not included in this dataset. Request the latest audited placement report.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 129,
+    "category": "dynamic_or_support",
+    "question": "What is the highest package offered this year?",
+    "answer": "A current verified highest package is not included in this dataset. Confirm with the placement office and batch-specific report.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 130,
+    "category": "dynamic_or_support",
+    "question": "How do I apply for admission?",
+    "answer": "Use the official admissions portal linked from the college website and follow the current-year instructions.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 131,
+    "category": "dynamic_or_support",
+    "question": "Where can I submit a grievance?",
+    "answer": "Use the Students Grievance & Redressal link on the official website. Separate staff and women grievance links are also listed.",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "not_verified_or_dynamic",
+    "caution": null
+  },
+  {
+    "id": 132,
+    "category": "events",
+    "question": "What hackathon is advertised on the college homepage for December 2026?",
+    "answer": "The official homepage advertises IGNITE – A 25-Hour Hackathon on December 22 and 23, 2026. Event page: https://ignite-2k26-two.vercel.app/",
+    "source_ids": [
+      "S1"
+    ],
+    "verification_status": "official_page_claim",
+    "caution": null
+  }
+]

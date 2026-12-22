@@ -1,22 +1,107 @@
-const API_BASE_URL = "http://172.16.15.96:8000";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+const API = `${API_BASE_URL}/api/v1`;
 
-export const chatWithCampusQuery = async (question) => {
-  const response = await fetch(`${API_BASE_URL}/api/v1/chat`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      question: question,
-      top_k: 3,
-    }),
-  });
+const TOKEN_KEY = "campusquery_admin_token";
 
-  const data = await response.json();
+export const getAdminToken = () => localStorage.getItem(TOKEN_KEY);
+export const setAdminToken = (token) => localStorage.setItem(TOKEN_KEY, token);
+export const clearAdminToken = () => localStorage.removeItem(TOKEN_KEY);
 
-  if (!response.ok) {
-    throw new Error(data.detail || "Unable to get an answer.");
+async function request(path, { method = "GET", body, formData, auth = false } = {}) {
+  const headers = {};
+  if (auth) {
+    const token = getAdminToken();
+    if (token) headers["Authorization"] = `Bearer ${token}`;
   }
 
+  let payload;
+  if (formData) {
+    payload = formData;
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
+
+  const response = await fetch(`${API}${path}`, {
+    method,
+    headers,
+    body: payload,
+  });
+
+  if (response.status === 204) return null;
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = data.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((d) => d.msg).join("; ")
+      : detail || `Request failed (${response.status})`;
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
+  }
   return data;
+}
+
+// ---------- chat ----------
+export const chatWithCampusQuery = (question, top_k = 3) =>
+  request("/chat", { method: "POST", body: { question, top_k } });
+
+// ---------- feedback ----------
+export const submitFeedback = ({
+  question,
+  answer,
+  rating,
+  comment = null,
+  source_filename = null,
+  page_number = null,
+}) =>
+  request("/feedback", {
+    method: "POST",
+    body: { question, answer, rating, comment, source_filename, page_number },
+  });
+
+// ---------- admin auth ----------
+export const adminLogin = (username, password) =>
+  request("/admin/login", { method: "POST", body: { username, password } });
+
+export const adminMe = () => request("/admin/me", { auth: true });
+
+export const adminRegister = (username, password) =>
+  request("/admin/register", { method: "POST", body: { username, password }, auth: true });
+
+// ---------- documents ----------
+export const listDocuments = ({ active_only, doc_key } = {}) => {
+  const params = new URLSearchParams();
+  if (active_only !== undefined && active_only !== null) params.set("active_only", active_only);
+  if (doc_key) params.set("doc_key", doc_key);
+  const qs = params.toString();
+  return request(`/documents${qs ? `?${qs}` : ""}`);
 };
+
+export const getDocument = (id) => request(`/documents/${id}`);
+
+export const uploadDocument = (file, { doc_key = null, deactivate_previous = true } = {}) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (doc_key) formData.append("doc_key", doc_key);
+  formData.append("deactivate_previous", String(deactivate_previous));
+  return request("/documents/upload", { method: "POST", formData, auth: true });
+};
+
+export const setDocumentStatus = (id, is_active) =>
+  request(`/documents/${id}/status`, { method: "PATCH", body: { is_active }, auth: true });
+
+export const deleteDocument = (id) =>
+  request(`/documents/${id}`, { method: "DELETE", auth: true });
+
+// ---------- admin: unanswered + feedback ----------
+export const listUnanswered = (resolved) => {
+  const qs = resolved === undefined || resolved === null ? "" : `?resolved=${resolved}`;
+  return request(`/admin/unanswered${qs}`, { auth: true });
+};
+
+export const setUnansweredResolved = (id, resolved) =>
+  request(`/admin/unanswered/${id}`, { method: "PATCH", body: { resolved }, auth: true });
+
+export const listFeedback = () => request("/feedback", { auth: true });

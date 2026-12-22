@@ -2,6 +2,7 @@
 """Main FastAPI application for CampusQuery backend."""
 
 from contextlib import asynccontextmanager
+import logging
 import os
 
 from fastapi import FastAPI
@@ -11,7 +12,9 @@ from .database import Base, SessionLocal, engine
 from .routes import admin, chat, documents, feedback
 from .schemas import HealthResponse
 from .services.auth_service import ensure_default_admin
-from .services.retrieval_service import get_retrieval_service
+from .services.retrieval_service import get_retrieval_service, set_retrieval_service
+
+logger = logging.getLogger(__name__)
 
 
 def _get_cors_origins() -> list[str]:
@@ -45,6 +48,17 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         ensure_default_admin(db)
+        try:
+            from .services.faiss_retrieval import FaissRetrievalService
+
+            service = FaissRetrievalService()
+            service.sync_active_documents(db)
+            set_retrieval_service(service)
+            logger.info("FAISS retrieval service integrated and active documents synced.")
+        except Exception:
+            logger.exception(
+                "AI retrieval service failed to start; falling back to placeholder."
+            )
     finally:
         db.close()
 

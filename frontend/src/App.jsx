@@ -1,7 +1,14 @@
 
 import { useState, useEffect, useRef } from "react";
 import "./App.css";
-import { chatWithCampusQuery } from "./services/api";
+import {
+  chatWithCampusQuery,
+  submitFeedback,
+  getAdminToken,
+  setAdminToken,
+  clearAdminToken,
+} from "./services/api";
+import AdminPanel from "./components/AdminPanel";
 
 function App() {
   const [question, setQuestion] = useState("");
@@ -9,6 +16,8 @@ function App() {
   const [language, setLanguage] = useState("English");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [view, setView] = useState("chat");
+  const [adminToken, setAdminTokenState] = useState(getAdminToken());
 
   const bottomRef = useRef(null);
 
@@ -58,15 +67,29 @@ function App() {
     }
   };
 
-  // Save feedback in the current chat
-  const giveFeedback = (messageIndex, value) => {
+  // Save feedback to the backend and reflect it in the current chat
+  const giveFeedback = async (messageIndex, value) => {
+    const message = messages[messageIndex];
+    if (!message || message.feedback) return;
+
     setMessages((previous) =>
-      previous.map((message, index) =>
-        index === messageIndex
-          ? { ...message, feedback: value }
-          : message
+      previous.map((msg, index) =>
+        index === messageIndex ? { ...msg, feedback: value } : msg
       )
     );
+
+    const firstSource = message.sources?.[0];
+    try {
+      await submitFeedback({
+        question: message.question,
+        answer: message.answer,
+        rating: value === "helpful" ? 5 : 1,
+        source_filename: firstSource?.filename || null,
+        page_number: firstSource?.page_number || null,
+      });
+    } catch {
+      // Feedback is best-effort; don't disrupt the chat on failure.
+    }
   };
 
   // Clear chat
@@ -86,6 +109,21 @@ function App() {
           + New Chat
         </button>
 
+        <nav className="side-nav">
+          <button
+            className={view === "chat" ? "active" : ""}
+            onClick={() => setView("chat")}
+          >
+            💬 Ask a Question
+          </button>
+          <button
+            className={view === "admin" ? "active" : ""}
+            onClick={() => setView("admin")}
+          >
+            🛠️ Admin Panel
+          </button>
+        </nav>
+
         <div className="sidebar-bottom">
           <p>24/7 Student Support</p>
           <p>English • తెలుగు</p>
@@ -93,6 +131,20 @@ function App() {
       </aside>
 
       <main className="chat-area">
+        {view === "admin" ? (
+          <AdminPanel
+            token={adminToken}
+            onLogin={(token) => {
+              setAdminToken(token);
+              setAdminTokenState(token);
+            }}
+            onLogout={() => {
+              clearAdminToken();
+              setAdminTokenState(null);
+            }}
+          />
+        ) : (
+        <>
         <header className="topbar">
           <h3>Student Help Desk</h3>
 
@@ -162,6 +214,8 @@ function App() {
 
                               <span>
                                 Page {source.page_number}
+                                {source.score != null &&
+                                  ` · match ${Math.round(source.score * 100)}%`}
                               </span>
 
                               {source.passage && (
@@ -266,6 +320,8 @@ function App() {
             from the backend.
           </p>
         </div>
+        </>
+        )}
       </main>
     </div>
   );

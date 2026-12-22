@@ -1,0 +1,79 @@
+[
+  {
+    "id": "S1",
+    "title": "Official Raghu Engineering College homepage",
+    "url": "https://www.raghuenggcollege.com/",
+    "checked": "2026-12-22",
+    "scope": "Current public identity, accreditation claims, affiliation, AICTE approval, college code, admissions contacts, placement aggregate, departments and website navigation."
+  },
+  {
+    "id": "S2",
+    "title": "Official Who We Are page",
+    "url": "https://www.raghuenggcollege.com/who-we-are/",
+    "checked": "2026-12-22",
+    "scope": "Institution overview, campus size claim, institution statistics, stated institutional aims and highlights."
+  },
+  {
+    "id": "S3",
+    "title": "Official Leadership page",
+    "url": "https://www.raghuenggcollege.com/our-leaders/",
+    "checked": "2026-12-22",
+    "scope": "Chairman, Secretary and Vice-Chairman names and biographies as published."
+  },
+  {
+    "id": "S4",
+    "title": "Official Courses page",
+    "url": "https://www.raghuenggcollege.com/courses/",
+    "checked": "2026-12-22",
+    "scope": "Published B.Tech and M.Tech programme list and duration."
+  },
+  {
+    "id": "S5",
+    "title": "Official Fee Structure page",
+    "url": "https://www.raghuenggcollege.com/fee-structure/",
+    "checked": "2026-12-22",
+    "scope": "Published B.Tech and M.Tech tuition fee table and scholarship statements. Page says fees may be revised from AY 2026-27."
+  },
+  {
+    "id": "S6",
+    "title": "Official Campus Residency page",
+    "url": "https://www.raghuenggcollege.com/campus-residency/",
+    "checked": "2026-12-22",
+    "scope": "Published hostel capacities, dining schedule and hostel facilities."
+  },
+  {
+    "id": "S7",
+    "title": "Official Transportation page",
+    "url": "https://www.raghuenggcollege.com/transportation/",
+    "checked": "2026-12-22",
+    "scope": "Transport coverage, published route list, bus start times and fees; verify each route with transport office."
+  },
+  {
+    "id": "S8",
+    "title": "Official Infrastructure page",
+    "url": "https://www.raghuenggcollege.com/infrastructure/",
+    "checked": "2026-12-22",
+    "scope": "Published rooms, labs, computer and connectivity figures."
+  },
+  {
+    "id": "S9",
+    "title": "Official Student Clubs page",
+    "url": "https://www.raghuenggcollege.com/clubs/",
+    "checked": "2026-12-22",
+    "scope": "Student club names and overview."
+  },
+  {
+    "id": "S10",
+    "title": "Institutional Detailed Project Report",
+    "url": "https://www.raghuenggcollege.com/documents/ugc/Raghu%20DTBU%20DPR%20v12.3_mq%20%28final%29.pdf",
+    "checked": "2026-12-22",
+    "scope": "Society history, REC and RIT history, RIT merger statement, campus and hostel context, regulatory background and proposed deemed-to-be-university application context."
+  },
+  {
+    "id": "S11",
+    "title": "JNTUGV Academic Ledger Portal – Raghu Engineering College",
+    "url": "https://alp.jntugv.edu.in/college/JNTUV-008",
+    "checked": "2026-12-22",
+    "scope": "University portal institution record, code, autonomous status, district, establishment year, listed principal contact and AY 2025-26 course/intake view."
+  }
+]
