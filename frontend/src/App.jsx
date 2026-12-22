@@ -15,6 +15,7 @@ import PdfPreviewModal from "./components/PdfPreviewModal";
 // Convert backend verification codes into student-friendly labels.
 const getVerificationLabel = (status) => {
   const labels = {
+    admin_verified: "Admin verified answer",
     official_page_claim: "Official website claim — not independently verified",
     official_page_claim_with_revision_warning:
       "Official website claim — revision warning",

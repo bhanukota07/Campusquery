@@ -112,4 +112,24 @@ export const listUnanswered = (resolved) => {
 export const setUnansweredResolved = (id, resolved) =>
   request(`/admin/unanswered/${id}`, { method: "PATCH", body: { resolved }, auth: true });
 
+export const getUnansweredAnalytics = ({ search = "", status = "" } = {}) => {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("search", search.trim());
+  if (status) params.set("status_filter", status);
+  const qs = params.toString();
+  return request(`/admin/unanswered/analytics${qs ? `?${qs}` : ""}`, { auth: true });
+};
+
+export const setUnansweredWorkflowStatus = (id, status) =>
+  request(`/admin/unanswered/${id}/status`, { method: "PATCH", body: { status }, auth: true });
+
+export const approveUnansweredQuestion = (id, payload) =>
+  request(`/admin/unanswered/${id}/approve`, { method: "POST", body: payload, auth: true });
+
+export const listApprovedAnswers = () =>
+  request("/admin/approved-answers", { auth: true });
+
+export const reindexApprovedAnswers = () =>
+  request("/admin/approved-answers/reindex", { method: "POST", auth: true });
+
 export const listFeedback = () => request("/feedback", { auth: true });

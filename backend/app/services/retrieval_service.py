@@ -64,6 +64,10 @@ class BaseRetrievalService(ABC):
         """Hook called when a document is deactivated or deleted."""
         return None
 
+    def index_approved_answers(self, items: List[Dict[str, Any]]) -> None:
+        """Hook called when admin-verified answers are approved or re-indexed."""
+        return None
+
 
 class PlaceholderRetrievalService(BaseRetrievalService):
     """Fallback service used when the AI retrieval module is unavailable."""

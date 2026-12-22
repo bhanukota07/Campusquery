@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   adminLogin,
+  approveUnansweredQuestion,
   deleteDocument,
+  getUnansweredAnalytics,
+  listApprovedAnswers,
   listDocuments,
   listFeedback,
-  listUnanswered,
+  reindexApprovedAnswers,
   setDocumentStatus,
-  setUnansweredResolved,
+  setUnansweredWorkflowStatus,
   uploadDocument,
 } from "../services/api";
 
@@ -205,14 +208,27 @@ function DocumentsTab({ onChanged, onUnauthorized }) {
 }
 
 function UnansweredTab({ onChanged, onUnauthorized }) {
-  const [items, setItems] = useState([]);
-  const [showResolved, setShowResolved] = useState(false);
+  const [analytics, setAnalytics] = useState(null);
+  const [approvedList, setApprovedList] = useState([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [approvingCluster, setApprovingCluster] = useState(null);
+  const [answerText, setAnswerText] = useState("");
+  const [sourceName, setSourceName] = useState("Admin Verified Knowledge Base");
+  const [verificationStatus, setVerificationStatus] = useState("admin_verified");
+  const [cautionText, setCautionText] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const data = await listUnanswered(showResolved ? true : false);
-      setItems(data || []);
+      const [data, approved] = await Promise.all([
+        getUnansweredAnalytics({ search, status: statusFilter }),
+        listApprovedAnswers(),
+      ]);
+      setAnalytics(data);
+      setApprovedList(approved || []);
     } catch (err) {
       if (err.status === 401) {
         onUnauthorized?.();
@@ -220,15 +236,17 @@ function UnansweredTab({ onChanged, onUnauthorized }) {
       }
       setError(err.message);
     }
-  }, [showResolved, onUnauthorized]);
+  }, [search, statusFilter, onUnauthorized]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const toggleResolved = async (item) => {
+  const setStatus = async (questionId, nextStatus) => {
+    setError("");
+    setNotice("");
     try {
-      await setUnansweredResolved(item.id, !item.resolved);
+      await setUnansweredWorkflowStatus(questionId, nextStatus);
       await load();
       onChanged?.();
     } catch (err) {
@@ -240,52 +258,273 @@ function UnansweredTab({ onChanged, onUnauthorized }) {
     }
   };
 
+  const openApprove = (cluster) => {
+    setApprovingCluster(cluster);
+    setAnswerText("");
+    setSourceName("Admin Verified Knowledge Base");
+    setVerificationStatus("admin_verified");
+    setCautionText("");
+    setError("");
+    setNotice("");
+  };
+
+  const submitApprove = async (e) => {
+    e.preventDefault();
+    if (!approvingCluster || !answerText.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const targetId = approvingCluster.question_ids[0];
+      await approveUnansweredQuestion(targetId, {
+        answer: answerText.trim(),
+        source_name: sourceName.trim() || "Admin Verified Knowledge Base",
+        verification_status: verificationStatus,
+        caution: cautionText.trim() || null,
+      });
+      setNotice("Approved answer saved and indexed into CampusQuery retrieval.");
+      setApprovingCluster(null);
+      await load();
+      onChanged?.();
+    } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReindex = async () => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const res = await reindexApprovedAnswers();
+      setNotice(`Re-indexed ${res.reindexed} approved answer(s) safely.`);
+    } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const clusters = analytics?.clusters || [];
+  const topics = analytics?.top_topics || [];
+
   return (
-    <div>
-      <label className="admin-filter">
+    <div className="intel-wrap">
+      {analytics && (
+        <div className="intel-summary">
+          <div className="intel-pill">Total: <strong>{analytics.total_unanswered}</strong></div>
+          <div className="intel-pill warn">Pending: <strong>{analytics.pending_count}</strong></div>
+          <div className="intel-pill">Reviewed: <strong>{analytics.reviewed_count}</strong></div>
+          <div className="intel-pill ok">Resolved: <strong>{analytics.resolved_count}</strong></div>
+          <div className="intel-pill">Dismissed: <strong>{analytics.dismissed_count}</strong></div>
+        </div>
+      )}
+
+      {topics.length > 0 && (
+        <div className="intel-topics">
+          <span className="intel-topics-label">Top missing topics:</span>
+          {topics.map((t) => (
+            <span key={t.topic} className="topic-chip">
+              {t.topic} ({t.count})
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="intel-controls">
         <input
-          type="checkbox"
-          checked={showResolved}
-          onChange={(e) => setShowResolved(e.target.checked)}
-        />{" "}
-        Show resolved only
-      </label>
+          type="search"
+          placeholder="Search unanswered questions..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select
+          aria-label="Filter unanswered status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="reviewed">Reviewed</option>
+          <option value="resolved">Resolved</option>
+          <option value="dismissed">Dismissed</option>
+        </select>
+        <button type="button" className="table-btn" onClick={handleReindex} disabled={busy}>
+          ↻ Re-index Approved ({approvedList.length})
+        </button>
+      </div>
+
+      {notice && <p className="admin-notice">{notice}</p>}
       {error && <p className="error-message">{error}</p>}
 
-      <h3 className="admin-section-title">Questions the bot could not answer</h3>
+      {approvingCluster && (
+        <form className="approve-card" onSubmit={submitApprove}>
+          <h4>Approve Verified Answer</h4>
+          <p className="approve-question">Question: {approvingCluster.representative_question}</p>
+          <textarea
+            rows={3}
+            placeholder="Enter the verified answer (dates, fees, rules must match official sources)..."
+            value={answerText}
+            onChange={(e) => setAnswerText(e.target.value)}
+            required
+          />
+          <div className="approve-row">
+            <input
+              type="text"
+              placeholder="Source name (e.g. Accounts Circular 2026)"
+              value={sourceName}
+              onChange={(e) => setSourceName(e.target.value)}
+              required
+            />
+            <select
+              value={verificationStatus}
+              onChange={(e) => setVerificationStatus(e.target.value)}
+            >
+              <option value="admin_verified">Admin Verified</option>
+              <option value="official_page_claim">Official Page Claim</option>
+              <option value="official_page_claim_verify_current">Verify Current Status</option>
+              <option value="not_verified_or_dynamic">Not Verified / Dynamic</option>
+            </select>
+          </div>
+          <input
+            type="text"
+            placeholder="Optional caution note (e.g. Subject to AY 2026-27 revision)"
+            value={cautionText}
+            onChange={(e) => setCautionText(e.target.value)}
+          />
+          <div className="approve-actions">
+            <button type="submit" disabled={busy || !answerText.trim()}>
+              {busy ? "Saving..." : "Save & Index Answer"}
+            </button>
+            <button
+              type="button"
+              className="table-btn"
+              onClick={() => setApprovingCluster(null)}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      <h3 className="admin-section-title">Grouped Unanswered Questions</h3>
       <div className="table-wrap">
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Question</th>
-            <th>Reason</th>
-            <th>Asked</th>
-            <th>Resolved</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td>{item.question}</td>
-              <td>{item.reason}</td>
-              <td>{new Date(item.created_at).toLocaleString()}</td>
-              <td>{item.resolved ? "Yes" : "No"}</td>
-              <td>
-                <button className="table-btn" onClick={() => toggleResolved(item)}>
-                  {item.resolved ? "Reopen" : "Mark resolved"}
-                </button>
-              </td>
-            </tr>
-          ))}
-          {items.length === 0 && (
+        <table className="admin-table">
+          <thead>
             <tr>
-              <td colSpan="5" className="empty-state">No unanswered questions.</td>
+              <th>Question Cluster</th>
+              <th>Topic</th>
+              <th>Freq</th>
+              <th>Latest Asked</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {clusters.map((cl) => {
+              const primaryId = cl.question_ids[0];
+              return (
+                <tr key={cl.question_ids.join("-")}>
+                  <td>
+                    <div>{cl.representative_question}</div>
+                    {cl.frequency > 1 && (
+                      <small className="cluster-sub">
+                        {cl.frequency} similar questions grouped
+                      </small>
+                    )}
+                  </td>
+                  <td><span className="topic-chip">{cl.topic}</span></td>
+                  <td><strong>{cl.frequency}x</strong></td>
+                  <td>{new Date(cl.latest_asked_at).toLocaleString()}</td>
+                  <td><span className={`status-tag ${cl.status}`}>{cl.status}</span></td>
+                  <td className="action-cell">
+                    {cl.status !== "resolved" && (
+                      <button
+                        type="button"
+                        className="table-btn"
+                        onClick={() => openApprove(cl)}
+                      >
+                        Approve
+                      </button>
+                    )}
+                    {cl.status === "pending" && (
+                      <button
+                        type="button"
+                        className="table-btn"
+                        onClick={() => setStatus(primaryId, "reviewed")}
+                      >
+                        Review
+                      </button>
+                    )}
+                    {cl.status !== "dismissed" && cl.status !== "resolved" && (
+                      <button
+                        type="button"
+                        className="table-btn danger"
+                        onClick={() => setStatus(primaryId, "dismissed")}
+                      >
+                        Dismiss
+                      </button>
+                    )}
+                    {(cl.status === "dismissed" || cl.status === "resolved") && (
+                      <button
+                        type="button"
+                        className="table-btn"
+                        onClick={() => setStatus(primaryId, "pending")}
+                      >
+                        Reopen
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+            {clusters.length === 0 && (
+              <tr>
+                <td colSpan="6" className="empty-state">No unanswered questions match this filter.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
+
+      {approvedList.length > 0 && (
+        <>
+          <h3 className="admin-section-title" style={{ marginTop: 22 }}>
+            Admin-Approved & Indexed Answers ({approvedList.length})
+          </h3>
+          <div className="table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Verified Answer</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {approvedList.map((a) => (
+                  <tr key={a.id}>
+                    <td>{a.question}</td>
+                    <td>{a.answer}</td>
+                    <td>{a.source_name}</td>
+                    <td><span className="status-tag resolved">{a.verification_status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -356,9 +595,9 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
 
   const refreshStats = useCallback(async () => {
     try {
-      const [docsRes, unanswered, feedback] = await Promise.all([
+      const [docsRes, analytics, feedback] = await Promise.all([
         listDocuments(),
-        listUnanswered(),
+        getUnansweredAnalytics(),
         listFeedback(),
       ]);
       const docs = docsRes.documents || [];
@@ -369,7 +608,7 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
       setStats({
         docs: docs.length,
         activeDocs: docs.filter((d) => d.is_active).length,
-        unanswered: (unanswered || []).filter((u) => !u.resolved).length,
+        unanswered: analytics?.pending_count ?? 0,
         feedback: fbList.length,
         avgRating,
       });

@@ -8,7 +8,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .database import Base, SessionLocal, engine
+from .database import Base, SessionLocal, engine, ensure_schema_migrations
 from .routes import admin, chat, documents, feedback
 from .schemas import HealthResponse
 from .services.auth_service import ensure_default_admin
@@ -44,6 +44,7 @@ async def lifespan(_app: FastAPI):
     """Initialize database tables and optional default admin on startup."""
 
     Base.metadata.create_all(bind=engine)
+    ensure_schema_migrations(engine)
 
     db = SessionLocal()
     try:

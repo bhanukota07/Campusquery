@@ -1151,3 +1151,175 @@ body {
     padding: 10px;
   }
 }
+
+/* ================= Unanswered Intelligence ================= */
+.intel-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.intel-pill {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.intel-pill.warn strong {
+  color: #d97706;
+}
+
+.intel-pill.ok strong {
+  color: var(--success);
+}
+
+.intel-topics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.intel-topics-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.topic-chip {
+  display: inline-block;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.intel-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.intel-controls input[type="search"],
+.intel-controls select {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  background: white;
+  color: var(--ink);
+}
+
+.intel-controls input[type="search"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+.approve-card {
+  background: white;
+  border: 1px solid #c7d2fe;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.approve-card h4 {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.approve-question {
+  font-size: 13px;
+  color: var(--brand-dark);
+  font-weight: 600;
+}
+
+.approve-card textarea,
+.approve-card input,
+.approve-card select {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.approve-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.approve-row input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.approve-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.approve-actions button[type="submit"] {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cluster-sub {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-tag.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-tag.reviewed {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.status-tag.resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-tag.dismissed {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.action-cell {
+  white-space: nowrap;
+}

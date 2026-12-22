@@ -598,3 +598,107 @@ def test_document_source_preview_access_and_page_navigation(client: TestClient):
     assert del_resp.status_code == 204
     assert client.get(f"/api/v1/documents/{doc_id}/file").status_code == 404
     assert client.get(f"/api/v1/documents/{doc_id}/pages/1").status_code == 404
+
+
+def test_unanswered_intelligence_auth_grouping_approval_and_reindex(client: TestClient):
+    """Unanswered analytics, workflow statuses, duplicate prevention, and indexing."""
+    indexed_batches = []
+
+    class SpyRetrieval(BaseRetrievalService):
+        is_integrated = True
+
+        def retrieve_and_answer(self, question: str, db, top_k: int = 3) -> RetrievalResponse:
+            return RetrievalResponse(found=False, answer=FIXED_FALLBACK_ANSWER, reason="no_evidence_found")
+
+        def index_approved_answers(self, items):
+            indexed_batches.append(list(items))
+
+    set_retrieval_service(SpyRetrieval())
+
+    # Unauthenticated requests must be rejected
+    assert client.get("/api/v1/admin/unanswered/analytics").status_code == 401
+    assert client.patch("/api/v1/admin/unanswered/1/status", json={"status": "reviewed"}).status_code == 401
+    assert client.post("/api/v1/admin/unanswered/1/approve", json={"answer": "Test"}).status_code == 401
+    assert client.get("/api/v1/admin/approved-answers").status_code == 401
+    assert client.post("/api/v1/admin/approved-answers/reindex").status_code == 401
+
+    # Log 3 unanswered questions (2 similar bus fee questions + 1 unrelated)
+    client.post("/api/v1/chat", json={"question": "What is the college bus fee?"})
+    client.post("/api/v1/chat", json={"question": "College bus fee entha?"})
+    client.post("/api/v1/chat", json={"question": "When are summer holidays?"})
+
+    headers = _login_headers(client)
+
+    # Analytics groups the 2 bus fee questions together
+    analytics = client.get("/api/v1/admin/unanswered/analytics", headers=headers)
+    assert analytics.status_code == 200
+    body = analytics.json()
+    assert body["total_unanswered"] == 3
+    assert body["pending_count"] == 3
+    assert len(body["clusters"]) == 2
+    assert body["clusters"][0]["frequency"] == 2
+    assert body["clusters"][0]["topic"] in {"Fees & Payments", "Library & Campus"}
+
+    # Search filter works
+    filtered = client.get("/api/v1/admin/unanswered/analytics?search=summer", headers=headers)
+    assert filtered.status_code == 200
+    assert len(filtered.json()["clusters"]) == 1
+
+    # Mark summer holidays question as reviewed, then dismissed
+    summer_id = filtered.json()["clusters"][0]["question_ids"][0]
+    rev = client.patch(
+        f"/api/v1/admin/unanswered/{summer_id}/status",
+        headers=headers,
+        json={"status": "reviewed"},
+    )
+    assert rev.status_code == 200
+    assert rev.json()["status"] == "reviewed"
+
+    dis = client.patch(
+        f"/api/v1/admin/unanswered/{summer_id}/status",
+        headers=headers,
+        json={"status": "dismissed"},
+    )
+    assert dis.status_code == 200
+    assert dis.json()["status"] == "dismissed"
+
+    # Approve verified answer for bus fee cluster
+    bus_ids = body["clusters"][0]["question_ids"]
+    app_resp = client.post(
+        f"/api/v1/admin/unanswered/{bus_ids[0]}/approve",
+        headers=headers,
+        json={
+            "answer": "College transport fee depends on the route; contact the Transport Office.",
+            "source_name": "Transport Circular 2026",
+            "verification_status": "admin_verified",
+            "caution": "Verify route-specific slab.",
+        },
+    )
+    assert app_resp.status_code == 201
+    assert app_resp.json()["source_name"] == "Transport Circular 2026"
+    assert len(indexed_batches) == 1
+    assert len(indexed_batches[0]) == 1
+
+    # Duplicate approval on the same normalized question is rejected (409)
+    dup_resp = client.post(
+        f"/api/v1/admin/unanswered/{bus_ids[1]}/approve",
+        headers=headers,
+        json={
+            "answer": "Duplicate answer",
+            "source_name": "Transport Circular 2026",
+            "verification_status": "admin_verified",
+        },
+    )
+    assert dup_resp.status_code == 409
+
+    # Reindex endpoint re-indexes active approved answers
+    reindex_resp = client.post("/api/v1/admin/approved-answers/reindex", headers=headers)
+    assert reindex_resp.status_code == 200
+    assert reindex_resp.json()["reindexed"] == 1
+    assert len(indexed_batches) == 2
+
+    # Final analytics counts reflect 0 pending, 2 resolved, 1 dismissed
+    final_analytics = client.get("/api/v1/admin/unanswered/analytics", headers=headers).json()
+    assert final_analytics["pending_count"] == 0
+    assert final_analytics["resolved_count"] == 2
+    assert final_analytics["dismissed_count"] == 1

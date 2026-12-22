@@ -104,4 +104,35 @@ class UnansweredQuestion(Base):
     question = Column(Text, nullable=False)
     reason = Column(String(100), nullable=True)
     resolved = Column(Boolean, default=False, nullable=False, index=True)
+    status = Column(String(32), default="pending", nullable=False, index=True)
+    reviewed_by = Column(Integer, ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class ApprovedAnswer(Base):
+    """Admin-verified answers created from unanswered questions and indexed into retrieval."""
+
+    __tablename__ = "approved_answers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    question = Column(Text, nullable=False)
+    normalized_question = Column(String(500), unique=True, nullable=False, index=True)
+    answer = Column(Text, nullable=False)
+    source_name = Column(String(255), nullable=False)
+    verification_status = Column(String(100), default="admin_verified", nullable=False)
+    caution = Column(Text, nullable=True)
+    approved_by = Column(Integer, ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
+    source_question_id = Column(
+        Integer,
+        ForeignKey("unanswered_questions.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )

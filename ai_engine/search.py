@@ -482,6 +482,35 @@ def remove_document_id(document_id: int) -> Dict[str, Any]:
     return {"document_id": document_id, "chunks_removed": removed}
 
 
+def replace_approved_answers(items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Replace all admin-approved Q&A rows without touching FAQ, website, or PDF rows."""
+    rows = [
+        {
+            "approved_id": int(item["approved_id"]),
+            "document": str(item.get("source_name") or "Admin Verified Knowledge Base"),
+            "page": int(item["approved_id"]),
+            "text": f"Category: admin_verified\nQuestion: {str(item.get('question') or '').strip()}",
+            "chunk_index": idx,
+            "answer_text": str(item.get("answer") or "").strip(),
+            "passage_text": (
+                f"Q: {str(item.get('question') or '').strip()}\n"
+                f"A: {str(item.get('answer') or '').strip()}\n\n"
+                f"Source: {str(item.get('source_name') or 'Admin Verified Knowledge Base')}"
+            ),
+            "verification_status": str(item.get("verification_status") or "admin_verified"),
+            "caution": item.get("caution") or None,
+        }
+        for idx, item in enumerate(items)
+        if str(item.get("question") or "").strip() and str(item.get("answer") or "").strip()
+    ]
+    with _lock:
+        _ensure_loaded()
+        kept = [m for m in _engine.meta if m.get("approved_id") is None]
+        indexed = _engine.rebuild(kept + rows)
+        _engine.save()
+    return {"approved_indexed": len(rows), "chunks_total": indexed}
+
+
 def query(query_text: str, top_k: int = TOP_K,
           threshold: Optional[float] = None) -> Dict[str, Any]:
     """

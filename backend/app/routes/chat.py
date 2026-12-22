@@ -118,6 +118,7 @@ def _classify_answer(passages: List) -> str:
         return "document_match"
 
     allowed_statuses = {
+        "admin_verified",
         "official_page_claim",
         "official_page_claim_with_revision_warning",
         "official_page_claim_verify_terms",

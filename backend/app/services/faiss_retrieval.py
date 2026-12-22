@@ -20,7 +20,7 @@ from ai_engine.multilingual import (  # noqa: E402
     get_fallback_answer,
 )
 
-from ..models import Document, DocumentChunk  # noqa: E402
+from ..models import ApprovedAnswer, Document, DocumentChunk  # noqa: E402
 from .retrieval_service import (  # noqa: E402
     FIXED_FALLBACK_ANSWER,
     BaseRetrievalService,
@@ -110,6 +110,26 @@ class FaissRetrievalService(BaseRetrievalService):
                 doc.id,
                 self._chunks_payload(db, doc),
             )
+
+        approved_rows = (
+            db.query(ApprovedAnswer)
+            .filter(ApprovedAnswer.is_active.is_(True))
+            .order_by(ApprovedAnswer.id.asc())
+            .all()
+        )
+        self.index_approved_answers(
+            [
+                {
+                    "approved_id": row.id,
+                    "question": row.question,
+                    "answer": row.answer,
+                    "source_name": row.source_name,
+                    "verification_status": row.verification_status,
+                    "caution": row.caution,
+                }
+                for row in approved_rows
+            ]
+        )
 
     @staticmethod
     def _chunks_payload(
@@ -260,3 +280,6 @@ class FaissRetrievalService(BaseRetrievalService):
     ) -> None:
 
         ai_search.remove_document_id(document_id)
+
+    def index_approved_answers(self, items: List[Dict[str, Any]]) -> None:
+        ai_search.replace_approved_answers(items)
