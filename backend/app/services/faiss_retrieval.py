@@ -14,6 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from sqlalchemy.orm import Session  # noqa: E402
 
 from ai_engine import search as ai_search  # noqa: E402
+from ai_engine.multilingual import (  # noqa: E402
+    detect_language,
+    format_grounded_answer,
+    get_fallback_answer,
+)
 
 from ..models import Document, DocumentChunk  # noqa: E402
 from .retrieval_service import (  # noqa: E402
@@ -141,6 +146,9 @@ class FaissRetrievalService(BaseRetrievalService):
         top_k: int = 3,
     ) -> RetrievalResponse:
 
+        lang = detect_language(question)
+        fallback_answer = get_fallback_answer(lang, FIXED_FALLBACK_ANSWER)
+
         result = ai_search.query(
             question,
             top_k=max(top_k, MAX_CITATIONS),
@@ -163,13 +171,15 @@ class FaissRetrievalService(BaseRetrievalService):
                     "chunk_index": h.chunk_index,
                     "document_id": h.document_id,
                     "version": h.version,
+                    "verification_status": h.verification_status,
+                    "caution": h.caution,
                 }
                 for h in kw_hits
             ]
         if not hits:
             return RetrievalResponse(
                 found=False,
-                answer=FIXED_FALLBACK_ANSWER,
+                answer=fallback_answer,
                 passages=[],
                 reason="no_evidence_found",
             )
@@ -180,7 +190,7 @@ class FaissRetrievalService(BaseRetrievalService):
         if not hits:
             return RetrievalResponse(
                 found=False,
-                answer=FIXED_FALLBACK_ANSWER,
+                answer=fallback_answer,
                 passages=[],
                 reason="no_relevant_evidence",
             )
@@ -219,14 +229,14 @@ class FaissRetrievalService(BaseRetrievalService):
         if not grounded_answer:
             return RetrievalResponse(
                 found=False,
-                answer=FIXED_FALLBACK_ANSWER,
+                answer=fallback_answer,
                 passages=[],
                 reason="empty_answer",
             )
 
         return RetrievalResponse(
             found=True,
-            answer=_casual_answer(question, grounded_answer),
+            answer=format_grounded_answer(question, grounded_answer, lang, _casual_answer),
             passages=passages,
             reason=None,
         )

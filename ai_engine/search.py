@@ -31,6 +31,7 @@ import faiss
 import numpy as np
 
 from .embeddings import Embedder
+from .multilingual import detect_language, normalize_query_for_search
 from .pdf_processor import TextChunk, is_valid_pdf, process_pdf
 
 DATA_DIR = Path(os.getenv("AI_ENGINE_DATA", Path(__file__).parent / "data"))
@@ -487,13 +488,33 @@ def query(query_text: str, top_k: int = TOP_K,
     Search the index. Returns dict ready for the /api/chat response:
       matched, answer (best passage or fallback), sources[], hits[].
     """
+    effective_threshold = SIMILARITY_THRESHOLD if threshold is None else threshold
+    lang = detect_language(query_text)
+    normalized_query = normalize_query_for_search(query_text) if lang != "en" else query_text
+
     with _lock:
         _ensure_loaded()
         hits = _engine.query(
             query_text,
             top_k=top_k,
-            threshold=SIMILARITY_THRESHOLD if threshold is None else threshold,
+            threshold=effective_threshold,
         )
+        if lang != "en" and normalized_query and normalized_query != query_text.strip():
+            norm_hits = _engine.query(
+                normalized_query,
+                top_k=top_k,
+                threshold=effective_threshold,
+            )
+            if norm_hits:
+                # Merge hits by (document, page, chunk_index), keeping the highest score.
+                merged: Dict[tuple[str, int, int], SearchHit] = {
+                    (h.document, h.page, h.chunk_index): h for h in hits
+                }
+                for nh in norm_hits:
+                    key = (nh.document, nh.page, nh.chunk_index)
+                    if key not in merged or nh.score > merged[key].score:
+                        merged[key] = nh
+                hits = sorted(merged.values(), key=lambda h: h.score, reverse=True)[:top_k]
 
     if not hits:
         return {

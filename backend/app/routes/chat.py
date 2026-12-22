@@ -198,9 +198,15 @@ def ask_question(
         else None
     )
 
+    fallback_answer = (
+        FIXED_FALLBACK_ANSWER
+        if result.found
+        else (result.answer or FIXED_FALLBACK_ANSWER)
+    )
+
     return ChatResponse(
         question=payload.question,
-        answer=FIXED_FALLBACK_ANSWER,
+        answer=fallback_answer,
         grounded=False,
         sources=[],
         note=note,
