@@ -1,0 +1,10 @@
+.env
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+faiss_index/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
