@@ -132,6 +132,7 @@ function App() {
 
       <main className="chat-area">
         {view === "admin" ? (
+          <div className="admin-view">
           <AdminPanel
             token={adminToken}
             onLogin={(token) => {
@@ -143,6 +144,7 @@ function App() {
               setAdminTokenState(null);
             }}
           />
+          </div>
         ) : (
         <>
         <header className="topbar">

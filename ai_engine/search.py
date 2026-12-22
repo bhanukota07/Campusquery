@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,7 +38,7 @@ INDEX_PATH = DATA_DIR / "faiss.index"
 META_PATH = DATA_DIR / "chunks_meta.json"
 
 # Calibrate with the team's Telugu/English test set — do NOT guess.
-SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.50"))
+SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.60"))
 TOP_K = int(os.getenv("RETRIEVAL_TOP_K", "4"))
 
 FALLBACK_MESSAGE = (
@@ -55,6 +57,9 @@ KB_DATASET_JSON = Path(
 KB_SOURCES_JSON = KB_DATASET_JSON.with_name("sources.json")
 KB_DATASET_STATE = DATA_DIR / "raghu_faqs.sha256"
 _KB_FORMAT_VERSION = "v2"
+
+WEBSITE_CACHE_JSON = DATA_DIR / "website_pages.json"
+WEBSITE_STATE = DATA_DIR / "website_pages.sha256"
 KB_DOCUMENT_NAME = "Raghu College Knowledge Base"
 
 _lock = threading.RLock()
@@ -251,12 +256,65 @@ def _maybe_load_raghu_dataset() -> int:
     return int(indexed)
 
 
+def _website_rows() -> tuple[List[Dict[str, Any]], Optional[str]]:
+    """Build index rows from the cached official-website crawl."""
+    if not WEBSITE_CACHE_JSON.exists():
+        return [], None
+    raw = WEBSITE_CACHE_JSON.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    pages = json.loads(raw.decode("utf-8"))
+
+    rows: List[Dict[str, Any]] = []
+    for page in pages:
+        title = str(page.get("title") or "Official Website")
+        url = str(page.get("url") or "")
+        doc_name = f"{title} — Official Website"
+        for idx, chunk in enumerate(page.get("chunks") or []):
+            chunk = str(chunk).strip()
+            if not chunk:
+                continue
+            rows.append(
+                {
+                    "document": doc_name,
+                    "page": idx + 1,
+                    "text": chunk,
+                    "chunk_index": len(rows),
+                    "answer_text": chunk,
+                    "passage_text": f"{title}\nSource: {url}\n\n{chunk}",
+                    "website": True,
+                }
+            )
+    return rows, digest
+
+
+def _maybe_load_website() -> int:
+    """(Re)index official-website chunks whenever the crawler cache changes."""
+    rows, digest = _website_rows()
+    if not rows or digest is None:
+        return 0
+
+    existing = sum(1 for m in _engine.meta if m.get("website"))
+    try:
+        state = WEBSITE_STATE.read_text(encoding="utf-8").strip()
+    except Exception:
+        state = ""
+    if state == digest and existing == len(rows):
+        return len(rows)
+
+    kept = [m for m in _engine.meta if not m.get("website")]
+    indexed = _engine.rebuild(kept + rows)
+    _engine.save()
+    WEBSITE_STATE.write_text(digest, encoding="utf-8")
+    return int(indexed)
+
+
 def _ensure_loaded() -> None:
     global _loaded
     if not _loaded:
         _engine.load()
         _loaded = True
         _maybe_load_raghu_dataset()
+        _maybe_load_website()
 
 
 def load_on_startup() -> int:
@@ -432,6 +490,84 @@ def query(query_text: str, top_k: int = TOP_K,
             for h in hits
         ],
     }
+
+
+_STOPWORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "what", "when", "where",
+    "which", "who", "whom", "whose", "how", "why", "do", "does", "did",
+    "can", "could", "should", "would", "will", "shall", "may", "might",
+    "to", "of", "in", "on", "for", "with", "at", "by", "from", "and",
+    "or", "but", "about", "tell", "me", "please", "you", "your", "my",
+    "we", "they", "he", "she", "it", "its", "this", "that", "these",
+    "those", "there", "here", "not", "no", "yes", "if", "then", "than",
+    "so", "such", "into", "over", "under", "between", "through", "during",
+    "before", "after", "up", "down", "out", "off", "any", "some", "only",
+    "own", "same", "too", "very", "just", "also", "now", "get", "got",
+}
+
+
+def keyword_query(query_text: str, top_k: int = TOP_K) -> List[SearchHit]:
+    """
+    Fallback lexical search over indexed chunks.
+
+    Embedding models score table-like PDF content poorly, so when semantic
+    search finds nothing we match on token coverage instead. A chunk must
+    contain at least half of the question's content tokens (substring match,
+    so roll numbers / room codes / codes like 'E2' work).
+    """
+    tokens = [
+        t
+        for t in re.findall(r"[a-z0-9]+", (query_text or "").lower())
+        if len(t) > 1 and t not in _STOPWORDS
+    ]
+    if not tokens:
+        return []
+
+    with _lock:
+        _ensure_loaded()
+        if _engine.index is None:
+            return []
+        meta_texts = [str(m.get("text") or "").lower() for m in _engine.meta]
+        n_rows = max(1, len(meta_texts))
+        # IDF weighting: rare tokens (subject names, roll numbers, room codes)
+        # matter more than common words like "exam" or "fee".
+        idf = {}
+        for t in set(tokens):
+            df = sum(1 for txt in meta_texts if t in txt)
+            idf[t] = math.log((n_rows + 1) / (df + 1)) + 1.0
+        total_idf = sum(idf.values())
+
+        scored = []
+        for pos, (m, text) in enumerate(zip(_engine.meta, meta_texts)):
+            matched_tokens = [t for t in tokens if t in text]
+            matched = len(matched_tokens)
+            if matched == 0:
+                continue
+            coverage = sum(idf[t] for t in matched_tokens) / total_idf
+            scored.append((coverage, matched, -pos, m))
+
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    min_matched = min(2, len(tokens))
+    hits: List[SearchHit] = []
+    for coverage, matched, neg_pos, m in scored:
+        if matched < min_matched or coverage < 0.5:
+            break
+        hits.append(
+            SearchHit(
+                document=m["document"],
+                page=int(m["page"]),
+                text=m["text"],
+                score=round(coverage, 4),
+                chunk_index=int(m.get("chunk_index", 0)),
+                answer_text=m.get("answer_text") or m["text"],
+                passage_text=m.get("passage_text") or "",
+                document_id=m.get("document_id"),
+                version=m.get("version"),
+            )
+        )
+        if len(hits) >= top_k:
+            break
+    return hits
 
 
 def health() -> Dict[str, Any]:

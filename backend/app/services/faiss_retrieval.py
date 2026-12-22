@@ -92,6 +92,24 @@ class FaissRetrievalService(BaseRetrievalService):
         result = ai_search.query(question, top_k=top_k)
         hits = result.get("hits") or []
         if not hits:
+            # Lexical fallback for table-like PDFs (timetables, seat plans)
+            # where embedding similarity scores too low.
+            kw_hits = ai_search.keyword_query(question, top_k=top_k)
+            hits = [
+                {
+                    "document": h.document,
+                    "page": h.page,
+                    "score": h.score,
+                    "text": h.text,
+                    "answer_text": h.answer_text,
+                    "passage_text": h.passage_text,
+                    "chunk_index": h.chunk_index,
+                    "document_id": h.document_id,
+                    "version": h.version,
+                }
+                for h in kw_hits
+            ]
+        if not hits:
             return RetrievalResponse(
                 found=False,
                 answer=FIXED_FALLBACK_ANSWER,

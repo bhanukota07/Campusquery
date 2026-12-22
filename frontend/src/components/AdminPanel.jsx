@@ -57,11 +57,12 @@ function LoginForm({ onLogin }) {
   );
 }
 
-function DocumentsTab() {
+function DocumentsTab({ onChanged }) {
   const [docs, setDocs] = useState([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [fileName, setFileName] = useState("");
   const fileRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -88,7 +89,9 @@ function DocumentsTab() {
       const doc = await uploadDocument(file);
       setNotice(`Uploaded ${doc.filename} (v${doc.version}, ${doc.chunk_count} chunks).`);
       fileRef.current.value = "";
+      setFileName("");
       await load();
+      onChanged?.();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -100,6 +103,7 @@ function DocumentsTab() {
     try {
       await setDocumentStatus(doc.id, !doc.is_active);
       await load();
+      onChanged?.();
     } catch (err) {
       setError(err.message);
     }
@@ -110,6 +114,7 @@ function DocumentsTab() {
     try {
       await deleteDocument(doc.id);
       await load();
+      onChanged?.();
     } catch (err) {
       setError(err.message);
     }
@@ -118,14 +123,28 @@ function DocumentsTab() {
   return (
     <div>
       <form className="admin-upload" onSubmit={onUpload}>
-        <input ref={fileRef} type="file" accept="application/pdf,.pdf" required />
-        <button type="submit" disabled={busy}>
-          {busy ? "Uploading..." : "Upload PDF"}
+        <input
+          ref={fileRef}
+          id="doc-file-input"
+          className="file-input-hidden"
+          type="file"
+          accept="application/pdf,.pdf"
+          required
+          onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}
+        />
+        <label className="file-btn" htmlFor="doc-file-input">
+          📄 Choose PDF
+        </label>
+        <span className="file-name">{fileName || "No file chosen"}</span>
+        <button type="submit" disabled={busy || !fileName}>
+          {busy ? "Uploading..." : "Upload"}
         </button>
       </form>
       {notice && <p className="admin-notice">{notice}</p>}
       {error && <p className="error-message">{error}</p>}
 
+      <h3 className="admin-section-title">Uploaded Documents</h3>
+      <div className="table-wrap">
       <table className="admin-table">
         <thead>
           <tr>
@@ -159,16 +178,17 @@ function DocumentsTab() {
           ))}
           {docs.length === 0 && (
             <tr>
-              <td colSpan="7">No documents uploaded yet.</td>
+              <td colSpan="7" className="empty-state">No documents uploaded yet.</td>
             </tr>
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
 
-function UnansweredTab() {
+function UnansweredTab({ onChanged }) {
   const [items, setItems] = useState([]);
   const [showResolved, setShowResolved] = useState(false);
   const [error, setError] = useState("");
@@ -190,6 +210,7 @@ function UnansweredTab() {
     try {
       await setUnansweredResolved(item.id, !item.resolved);
       await load();
+      onChanged?.();
     } catch (err) {
       setError(err.message);
     }
@@ -206,6 +227,9 @@ function UnansweredTab() {
         Show resolved only
       </label>
       {error && <p className="error-message">{error}</p>}
+
+      <h3 className="admin-section-title">Questions the bot could not answer</h3>
+      <div className="table-wrap">
       <table className="admin-table">
         <thead>
           <tr>
@@ -232,11 +256,12 @@ function UnansweredTab() {
           ))}
           {items.length === 0 && (
             <tr>
-              <td colSpan="5">No unanswered questions.</td>
+              <td colSpan="5" className="empty-state">No unanswered questions.</td>
             </tr>
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
@@ -254,6 +279,9 @@ function FeedbackTab() {
   return (
     <div>
       {error && <p className="error-message">{error}</p>}
+
+      <h3 className="admin-section-title">Student Feedback</h3>
+      <div className="table-wrap">
       <table className="admin-table">
         <thead>
           <tr>
@@ -276,17 +304,42 @@ function FeedbackTab() {
           ))}
           {items.length === 0 && (
             <tr>
-              <td colSpan="5">No feedback yet.</td>
+              <td colSpan="5" className="empty-state">No feedback yet.</td>
             </tr>
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
 
 export default function AdminPanel({ token, onLogin, onLogout }) {
   const [tab, setTab] = useState("documents");
+  const [stats, setStats] = useState({ docs: 0, activeDocs: 0, unanswered: 0, feedback: 0 });
+
+  const refreshStats = useCallback(async () => {
+    try {
+      const [docsRes, unanswered, feedback] = await Promise.all([
+        listDocuments(),
+        listUnanswered(),
+        listFeedback(),
+      ]);
+      const docs = docsRes.documents || [];
+      setStats({
+        docs: docs.length,
+        activeDocs: docs.filter((d) => d.is_active).length,
+        unanswered: (unanswered || []).filter((u) => !u.resolved).length,
+        feedback: (feedback || []).length,
+      });
+    } catch {
+      // Stats are decorative; ignore failures (e.g. expired token).
+    }
+  }, []);
+
+  useEffect(() => {
+    if (token) refreshStats();
+  }, [token, refreshStats]);
 
   if (!token) {
     return <LoginForm onLogin={onLogin} />;
@@ -294,6 +347,34 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
 
   return (
     <div className="admin-panel">
+      <div className="admin-header">
+        <div>
+          <h2>Admin Dashboard</h2>
+          <p>Manage documents, review unanswered questions and feedback.</p>
+        </div>
+        <button className="logout-btn" onClick={onLogout}>
+          Sign out
+        </button>
+      </div>
+
+      <div className="admin-stats">
+        <div className="stat-card">
+          <span className="stat-value">{stats.docs}</span>
+          <span className="stat-label">Documents</span>
+          <span className="stat-sub">{stats.activeDocs} active</span>
+        </div>
+        <div className="stat-card warn">
+          <span className="stat-value">{stats.unanswered}</span>
+          <span className="stat-label">Unanswered</span>
+          <span className="stat-sub">need review</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{stats.feedback}</span>
+          <span className="stat-label">Feedback</span>
+          <span className="stat-sub">student ratings</span>
+        </div>
+      </div>
+
       <div className="admin-tabs">
         {[
           ["documents", "Documents"],
@@ -308,14 +389,11 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
             {label}
           </button>
         ))}
-        <button className="logout-btn" onClick={onLogout}>
-          Sign out
-        </button>
       </div>
 
       <div className="admin-content">
-        {tab === "documents" && <DocumentsTab />}
-        {tab === "unanswered" && <UnansweredTab />}
+        {tab === "documents" && <DocumentsTab onChanged={refreshStats} />}
+        {tab === "unanswered" && <UnansweredTab onChanged={refreshStats} />}
         {tab === "feedback" && <FeedbackTab />}
       </div>
     </div>

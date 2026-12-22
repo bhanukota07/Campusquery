@@ -18,8 +18,8 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 MAX_UPLOAD_SIZE_MB = int(os.getenv("MAX_UPLOAD_SIZE_MB", "10"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024
 ALLOWED_CONTENT_TYPES = {"application/pdf", "application/octet-stream"}
-DEFAULT_CHUNK_SIZE = 800
-DEFAULT_CHUNK_OVERLAP = 100
+DEFAULT_CHUNK_SIZE = 350
+DEFAULT_CHUNK_OVERLAP = 60
 
 
 def _get_upload_dir() -> Path:
