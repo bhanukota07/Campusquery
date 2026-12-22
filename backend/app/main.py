@@ -48,17 +48,18 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         ensure_default_admin(db)
-        try:
-            from .services.faiss_retrieval import FaissRetrievalService
+        if os.getenv("CAMPUSQUERY_SKIP_AI_STARTUP", "").lower() not in {"1", "true", "yes"}:
+            try:
+                from .services.faiss_retrieval import FaissRetrievalService
 
-            service = FaissRetrievalService()
-            service.sync_active_documents(db)
-            set_retrieval_service(service)
-            logger.info("FAISS retrieval service integrated and active documents synced.")
-        except Exception:
-            logger.exception(
-                "AI retrieval service failed to start; falling back to placeholder."
-            )
+                service = FaissRetrievalService()
+                service.sync_active_documents(db)
+                set_retrieval_service(service)
+                logger.info("FAISS retrieval service integrated and active documents synced.")
+            except Exception:
+                logger.exception(
+                    "AI retrieval service failed to start; falling back to placeholder."
+                )
     finally:
         db.close()
 

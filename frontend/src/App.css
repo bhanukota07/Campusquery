@@ -203,6 +203,15 @@ body {
   animation: pulse 2s infinite;
 }
 
+.status.offline {
+  color: var(--danger);
+}
+
+.status.offline::before {
+  background: var(--danger);
+  animation: none;
+}
+
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }

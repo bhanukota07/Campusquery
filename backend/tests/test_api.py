@@ -42,10 +42,13 @@ def _make_sample_pdf(text: str = "Campus library is open from 8 AM to 10 PM.") -
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Provide a TestClient backed by an isolated temporary SQLite DB and upload dir."""
+    import app.main as main_module  # noqa: E402
+
     db_file = tmp_path / "test_campusquery.db"
     upload_dir = tmp_path / "uploads"
     upload_dir.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("UPLOAD_DIR", str(upload_dir))
+    monkeypatch.setenv("CAMPUSQUERY_SKIP_AI_STARTUP", "1")
 
     test_engine = create_engine(
         f"sqlite:///{db_file}",
@@ -53,6 +56,8 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     )
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
     Base.metadata.create_all(bind=test_engine)
+    monkeypatch.setattr(main_module, "engine", test_engine)
+    monkeypatch.setattr(main_module, "SessionLocal", TestingSessionLocal)
 
     # Seed one test admin
     db = TestingSessionLocal()
@@ -195,11 +200,12 @@ def test_pdf_upload_validation_and_versioning(
     assert doc2["version"] == 2
     assert doc2["is_active"] is True
 
-    # List active only -> only v2
+    # List active only -> only v2 (and chunk_count is populated)
     active_list = client.get("/api/v1/documents?active_only=true")
     assert active_list.status_code == 200
     assert active_list.json()["total"] == 1
     assert active_list.json()["documents"][0]["id"] == doc2["id"]
+    assert active_list.json()["documents"][0]["chunk_count"] >= 1
 
     # Toggle v1 back to active
     patch = client.patch(
@@ -263,6 +269,8 @@ def test_chat_with_integrated_retrieval_interface(client: TestClient):
                         document_id=1,
                         version=1,
                         score=0.92,
+                        verification_status="official_page_claim_with_revision_warning",
+                        caution="Fee may be revised for AY 2026-27.",
                     )
                 ],
             )
@@ -281,9 +289,12 @@ def test_chat_with_integrated_retrieval_interface(client: TestClient):
     body = resp.json()
     assert body["grounded"] is True
     assert body["answer"] == "The library is open from 8 AM to 10 PM."
+    assert body["answer_status"] == "official_page_claim_with_revision_warning"
     assert len(body["sources"]) == 1
     assert body["sources"][0]["filename"] == "handbook.pdf"
     assert body["sources"][0]["page_number"] == 4
+    assert body["sources"][0]["verification_status"] == "official_page_claim_with_revision_warning"
+    assert body["sources"][0]["caution"] == "Fee may be revised for AY 2026-27."
     assert "library hours" in body["sources"][0]["passage"]
 
 

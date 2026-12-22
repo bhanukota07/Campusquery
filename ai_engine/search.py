@@ -522,6 +522,8 @@ def query(query_text: str, top_k: int = TOP_K,
                 "chunk_index": h.chunk_index,
                 "document_id": h.document_id,
                 "version": h.version,
+                "verification_status": h.verification_status,
+                "caution": h.caution,
             }
             for h in hits
         ],

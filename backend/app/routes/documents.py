@@ -3,6 +3,7 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -23,6 +24,22 @@ from ..services.document_service import (
 )
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+
+
+def _to_document_response(document, chunk_count: int) -> DocumentDetailResponse:
+    return DocumentDetailResponse(
+        id=document.id,
+        filename=document.filename,
+        doc_key=document.doc_key,
+        version=document.version,
+        is_active=document.is_active,
+        file_size=document.file_size,
+        page_count=document.page_count,
+        uploaded_by=document.uploaded_by,
+        created_at=document.created_at,
+        updated_at=document.updated_at,
+        chunk_count=chunk_count,
+    )
 
 
 @router.post(
@@ -57,19 +74,7 @@ async def upload_document(
         .filter(DocumentChunk.document_id == document.id)
         .count()
     )
-    return DocumentDetailResponse(
-        id=document.id,
-        filename=document.filename,
-        doc_key=document.doc_key,
-        version=document.version,
-        is_active=document.is_active,
-        file_size=document.file_size,
-        page_count=document.page_count,
-        uploaded_by=document.uploaded_by,
-        created_at=document.created_at,
-        updated_at=document.updated_at,
-        chunk_count=chunk_count,
-    )
+    return _to_document_response(document, chunk_count)
 
 
 @router.get(
@@ -84,7 +89,18 @@ def get_documents(
 ) -> DocumentListResponse:
     """List documents with optional filtering by active status or doc_key."""
     docs = list_documents(db=db, active_only=active_only, doc_key=doc_key)
-    return DocumentListResponse(total=len(docs), documents=docs)
+    counts: dict[int, int] = {}
+    if docs:
+        doc_ids = [d.id for d in docs]
+        rows = (
+            db.query(DocumentChunk.document_id, func.count(DocumentChunk.id))
+            .filter(DocumentChunk.document_id.in_(doc_ids))
+            .group_by(DocumentChunk.document_id)
+            .all()
+        )
+        counts = {doc_id: count for doc_id, count in rows}
+    items = [_to_document_response(d, counts.get(d.id, 0)) for d in docs]
+    return DocumentListResponse(total=len(items), documents=items)
 
 
 @router.get(
@@ -103,19 +119,7 @@ def get_document(
         .filter(DocumentChunk.document_id == document.id)
         .count()
     )
-    return DocumentDetailResponse(
-        id=document.id,
-        filename=document.filename,
-        doc_key=document.doc_key,
-        version=document.version,
-        is_active=document.is_active,
-        file_size=document.file_size,
-        page_count=document.page_count,
-        uploaded_by=document.uploaded_by,
-        created_at=document.created_at,
-        updated_at=document.updated_at,
-        chunk_count=chunk_count,
-    )
+    return _to_document_response(document, chunk_count)
 
 
 @router.patch(
@@ -130,11 +134,17 @@ def set_document_status(
     _current_admin: Admin = Depends(get_current_admin),
 ) -> DocumentResponse:
     """Toggle a document's active status."""
-    return update_document_status(
+    document = update_document_status(
         db=db,
         document_id=document_id,
         is_active=payload.is_active,
     )
+    chunk_count = (
+        db.query(DocumentChunk)
+        .filter(DocumentChunk.document_id == document.id)
+        .count()
+    )
+    return _to_document_response(document, chunk_count)
 
 
 @router.delete(

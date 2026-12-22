@@ -57,7 +57,7 @@ function LoginForm({ onLogin }) {
   );
 }
 
-function DocumentsTab({ onChanged }) {
+function DocumentsTab({ onChanged, onUnauthorized }) {
   const [docs, setDocs] = useState([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -70,9 +70,13 @@ function DocumentsTab({ onChanged }) {
       const data = await listDocuments();
       setDocs(data.documents || []);
     } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err.message);
     }
-  }, []);
+  }, [onUnauthorized]);
 
   useEffect(() => {
     load();
@@ -93,6 +97,10 @@ function DocumentsTab({ onChanged }) {
       await load();
       onChanged?.();
     } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err.message);
     } finally {
       setBusy(false);
@@ -105,6 +113,10 @@ function DocumentsTab({ onChanged }) {
       await load();
       onChanged?.();
     } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err.message);
     }
   };
@@ -116,6 +128,10 @@ function DocumentsTab({ onChanged }) {
       await load();
       onChanged?.();
     } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err.message);
     }
   };
@@ -188,7 +204,7 @@ function DocumentsTab({ onChanged }) {
   );
 }
 
-function UnansweredTab({ onChanged }) {
+function UnansweredTab({ onChanged, onUnauthorized }) {
   const [items, setItems] = useState([]);
   const [showResolved, setShowResolved] = useState(false);
   const [error, setError] = useState("");
@@ -198,9 +214,13 @@ function UnansweredTab({ onChanged }) {
       const data = await listUnanswered(showResolved ? true : false);
       setItems(data || []);
     } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err.message);
     }
-  }, [showResolved]);
+  }, [showResolved, onUnauthorized]);
 
   useEffect(() => {
     load();
@@ -212,6 +232,10 @@ function UnansweredTab({ onChanged }) {
       await load();
       onChanged?.();
     } catch (err) {
+      if (err.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       setError(err.message);
     }
   };
@@ -266,15 +290,21 @@ function UnansweredTab({ onChanged }) {
   );
 }
 
-function FeedbackTab() {
+function FeedbackTab({ onUnauthorized }) {
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     listFeedback()
       .then(setItems)
-      .catch((err) => setError(err.message));
-  }, []);
+      .catch((err) => {
+        if (err.status === 401) {
+          onUnauthorized?.();
+          return;
+        }
+        setError(err.message);
+      });
+  }, [onUnauthorized]);
 
   return (
     <div>
@@ -316,7 +346,13 @@ function FeedbackTab() {
 
 export default function AdminPanel({ token, onLogin, onLogout }) {
   const [tab, setTab] = useState("documents");
-  const [stats, setStats] = useState({ docs: 0, activeDocs: 0, unanswered: 0, feedback: 0 });
+  const [stats, setStats] = useState({
+    docs: 0,
+    activeDocs: 0,
+    unanswered: 0,
+    feedback: 0,
+    avgRating: null,
+  });
 
   const refreshStats = useCallback(async () => {
     try {
@@ -326,16 +362,23 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
         listFeedback(),
       ]);
       const docs = docsRes.documents || [];
+      const fbList = feedback || [];
+      const avgRating = fbList.length
+        ? (fbList.reduce((acc, f) => acc + (f.rating || 0), 0) / fbList.length).toFixed(1)
+        : null;
       setStats({
         docs: docs.length,
         activeDocs: docs.filter((d) => d.is_active).length,
         unanswered: (unanswered || []).filter((u) => !u.resolved).length,
-        feedback: (feedback || []).length,
+        feedback: fbList.length,
+        avgRating,
       });
-    } catch {
-      // Stats are decorative; ignore failures (e.g. expired token).
+    } catch (err) {
+      if (err?.status === 401) {
+        onLogout?.();
+      }
     }
-  }, []);
+  }, [onLogout]);
 
   useEffect(() => {
     if (token) refreshStats();
@@ -371,7 +414,9 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
         <div className="stat-card">
           <span className="stat-value">{stats.feedback}</span>
           <span className="stat-label">Feedback</span>
-          <span className="stat-sub">student ratings</span>
+          <span className="stat-sub">
+            {stats.avgRating ? `${stats.avgRating} ★ avg` : "student ratings"}
+          </span>
         </div>
       </div>
 
@@ -392,9 +437,9 @@ export default function AdminPanel({ token, onLogin, onLogout }) {
       </div>
 
       <div className="admin-content">
-        {tab === "documents" && <DocumentsTab onChanged={refreshStats} />}
-        {tab === "unanswered" && <UnansweredTab onChanged={refreshStats} />}
-        {tab === "feedback" && <FeedbackTab />}
+        {tab === "documents" && <DocumentsTab onChanged={refreshStats} onUnauthorized={onLogout} />}
+        {tab === "unanswered" && <UnansweredTab onChanged={refreshStats} onUnauthorized={onLogout} />}
+        {tab === "feedback" && <FeedbackTab onUnauthorized={onLogout} />}
       </div>
     </div>
   );

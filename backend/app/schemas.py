@@ -84,12 +84,11 @@ class DocumentResponse(BaseModel):
     uploaded_by: Optional[int] = None
     created_at: datetime
     updated_at: datetime
+    chunk_count: int = 0
 
 
 class DocumentDetailResponse(DocumentResponse):
     """Document metadata along with extracted chunk count."""
-
-    chunk_count: int = 0
 
 
 class DocumentListResponse(BaseModel):

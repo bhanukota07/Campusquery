@@ -43,6 +43,9 @@ async function request(path, { method = "GET", body, formData, auth = false } = 
   return data;
 }
 
+// ---------- health ----------
+export const getHealth = () => request("/health");
+
 // ---------- chat ----------
 export const chatWithCampusQuery = (question, top_k = 3) =>
   request("/chat", { method: "POST", body: { question, top_k } });
