@@ -1,4 +1,11 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+// Central API base for all backend calls.
+// - Dev (npm run dev): leave VITE_API_BASE_URL unset -> relative "/api/v1",
+//   proxied to the local FastAPI by the Vite dev-server proxy.
+// - LAN/production build: VITE_API_BASE_URL=http://<server-ip>:8000 -> every
+//   client on the network reaches the same central server from one build.
+// Trailing slashes are stripped so "http://host:8000/" still yields
+// clean "http://host:8000/api/v1/..." paths.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 const API = `${API_BASE_URL}/api/v1`;
 
 const TOKEN_KEY = "campusquery_admin_token";
@@ -6,6 +13,11 @@ const TOKEN_KEY = "campusquery_admin_token";
 export const getAdminToken = () => localStorage.getItem(TOKEN_KEY);
 export const setAdminToken = (token) => localStorage.setItem(TOKEN_KEY, token);
 export const clearAdminToken = () => localStorage.removeItem(TOKEN_KEY);
+
+// Friendly message for network-level failures (backend down, wrong IP,
+// firewall). Distinct from HTTP error statuses below.
+const UNREACHABLE_MESSAGE =
+  "Cannot reach the CampusQuery server. Check that the backend is running and the API base URL is correct.";
 
 async function request(path, { method = "GET", body, formData, auth = false } = {}) {
   const headers = {};
@@ -22,11 +34,18 @@ async function request(path, { method = "GET", body, formData, auth = false } = 
     payload = JSON.stringify(body);
   }
 
-  const response = await fetch(`${API}${path}`, {
-    method,
-    headers,
-    body: payload,
-  });
+  let response;
+  try {
+    response = await fetch(`${API}${path}`, {
+      method,
+      headers,
+      body: payload,
+    });
+  } catch {
+    const err = new Error(UNREACHABLE_MESSAGE);
+    err.network = true;
+    throw err;
+  }
 
   if (response.status === 204) return null;
 

@@ -12,19 +12,38 @@ from sqlalchemy.orm import Session, declarative_base, sessionmaker
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(dotenv_path=BACKEND_DIR / ".env")
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./campusquery.db")
+# Default DB lives next to the backend package, not in the process CWD,
+# so the server behaves the same no matter where it is launched from.
+# as_posix() keeps the URL parse-safe on Windows (no backslashes).
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    f"sqlite:///{(BACKEND_DIR / 'campusquery.db').as_posix()}",
+)
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
+def apply_sqlite_pragmas(dbapi_connection, _connection_record) -> None:
+    """Make a raw SQLite connection safe for concurrent requests.
+
+    - foreign_keys=ON: enforce constraints / cascade deletes.
+    - journal_mode=WAL: readers do not block writers and vice versa,
+      which is what multiple LAN clients hammering the DB require.
+    - busy_timeout: instead of failing with "database is locked",
+      connections wait briefly for concurrent writes to finish.
+    """
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.execute("PRAGMA journal_mode=WAL")
+    cursor.execute("PRAGMA busy_timeout=30000")
+    cursor.close()
+
+
 if DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
-    def _enable_sqlite_foreign_keys(dbapi_connection, _connection_record) -> None:
-        """Ensure SQLite enforces foreign key constraints and cascade deletes."""
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+    def _enable_sqlite_pragmas(dbapi_connection, _connection_record) -> None:
+        apply_sqlite_pragmas(dbapi_connection, _connection_record)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

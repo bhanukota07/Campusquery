@@ -10,6 +10,7 @@ import sys
 from typing import Any, Dict, List, Optional, Set
 
 from fastapi import HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -297,7 +298,16 @@ def approve_unanswered_question(
             cand.reviewed_by = admin_id
             cand.reviewed_at = now
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Lost the race to a concurrent approval of the same normalized question;
+        # the UNIQUE constraint rejected this one.
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An approved answer already exists for this question.",
+        )
     db.refresh(approved)
 
     get_retrieval_service().index_approved_answers(approved_answers_payload(db))

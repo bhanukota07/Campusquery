@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import re
+import threading
 from typing import Dict, List, Optional, Tuple
 import uuid
 
@@ -20,6 +21,11 @@ MAX_UPLOAD_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024
 ALLOWED_CONTENT_TYPES = {"application/pdf", "application/octet-stream"}
 DEFAULT_CHUNK_SIZE = 350
 DEFAULT_CHUNK_OVERLAP = 60
+
+# ponytail: process-wide lock serializes the version-critical section of
+# concurrent admin uploads (single uvicorn worker). Upgrade to a DB unique
+# constraint on (doc_key, version) if ever running multiple workers.
+_UPLOAD_VERSION_LOCK = threading.Lock()
 
 
 def _get_upload_dir() -> Path:
@@ -165,73 +171,74 @@ async def process_pdf_upload(
     page_count, extracted_chunks = _extract_pdf_pages(file_bytes)
     resolved_key = _normalize_doc_key(safe_filename, doc_key)
 
-    max_version = (
-        db.query(func.max(Document.version))
-        .filter(Document.doc_key == resolved_key)
-        .scalar()
-    )
-    next_version = (max_version or 0) + 1
+    with _UPLOAD_VERSION_LOCK:
+        max_version = (
+            db.query(func.max(Document.version))
+            .filter(Document.doc_key == resolved_key)
+            .scalar()
+        )
+        next_version = (max_version or 0) + 1
 
-    upload_dir = _get_upload_dir()
-    stored_name = f"{resolved_key}_v{next_version}_{uuid.uuid4().hex[:8]}.pdf"
-    stored_path = upload_dir / stored_name
-    stored_path.write_bytes(file_bytes)
+        upload_dir = _get_upload_dir()
+        stored_name = f"{resolved_key}_v{next_version}_{uuid.uuid4().hex[:8]}.pdf"
+        stored_path = upload_dir / stored_name
+        stored_path.write_bytes(file_bytes)
 
-    deactivated_ids: List[int] = []
-    if deactivate_previous:
-        previous_active = (
-            db.query(Document)
-            .filter(
-                Document.doc_key == resolved_key,
-                Document.is_active.is_(True),
+        deactivated_ids: List[int] = []
+        if deactivate_previous:
+            previous_active = (
+                db.query(Document)
+                .filter(
+                    Document.doc_key == resolved_key,
+                    Document.is_active.is_(True),
+                )
+                .all()
             )
-            .all()
-        )
-        for prev in previous_active:
-            prev.is_active = False
-            deactivated_ids.append(prev.id)
+            for prev in previous_active:
+                prev.is_active = False
+                deactivated_ids.append(prev.id)
 
-    document = Document(
-        filename=safe_filename,
-        doc_key=resolved_key,
-        version=next_version,
-        is_active=True,
-        file_path=str(stored_path),
-        file_size=file_size,
-        page_count=page_count,
-        uploaded_by=admin_id,
-    )
-    db.add(document)
-    db.flush()
-
-    chunk_models = [
-        DocumentChunk(
-            document_id=document.id,
-            page_number=int(chunk["page_number"]),
-            chunk_index=int(chunk["chunk_index"]),
-            content=str(chunk["content"]),
+        document = Document(
+            filename=safe_filename,
+            doc_key=resolved_key,
+            version=next_version,
+            is_active=True,
+            file_path=str(stored_path),
+            file_size=file_size,
+            page_count=page_count,
+            uploaded_by=admin_id,
         )
-        for chunk in extracted_chunks
-    ]
-    if chunk_models:
-        db.add_all(chunk_models)
+        db.add(document)
         db.flush()
 
-    index_payload = [
-        {
-            "chunk_id": cm.id,
-            "document_id": document.id,
-            "filename": document.filename,
-            "version": document.version,
-            "page_number": cm.page_number,
-            "chunk_index": cm.chunk_index,
-            "content": cm.content,
-        }
-        for cm in chunk_models
-    ]
+        chunk_models = [
+            DocumentChunk(
+                document_id=document.id,
+                page_number=int(chunk["page_number"]),
+                chunk_index=int(chunk["chunk_index"]),
+                content=str(chunk["content"]),
+            )
+            for chunk in extracted_chunks
+        ]
+        if chunk_models:
+            db.add_all(chunk_models)
+            db.flush()
 
-    db.commit()
-    db.refresh(document)
+        index_payload = [
+            {
+                "chunk_id": cm.id,
+                "document_id": document.id,
+                "filename": document.filename,
+                "version": document.version,
+                "page_number": cm.page_number,
+                "chunk_index": cm.chunk_index,
+                "content": cm.content,
+            }
+            for cm in chunk_models
+        ]
+
+        db.commit()
+        db.refresh(document)
 
     retrieval = get_retrieval_service()
     for old_id in deactivated_ids:

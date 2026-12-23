@@ -16,6 +16,39 @@ Token expires after `ACCESS_TOKEN_EXPIRE_MINUTES` (default 60). Invalid/missing 
 
 ---
 
+## Running as a LAN server
+
+The server binds to all interfaces by default so other devices on the
+same Wi-Fi/LAN can reach it:
+
+```bash
+# from the backend/ directory
+python -m app.main                    # reads HOST / PORT from env, defaults 0.0.0.0:8000
+HOST=0.0.0.0 PORT=8000 python -m app.main
+# or: uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Frontends on other machines point `VITE_API_BASE_URL` (or the API base
+constant in `frontend/src/services/api.js`) at `http://<your-LAN-IP>:8000`,
+then add that origin to `CORS_ORIGINS` in `backend/.env` — e.g.
+`CORS_ORIGINS=http://192.168.1.50:5173`. Wildcard `*` is never accepted
+(the server always sends `allow_credentials=True`, which browsers reject
+for wildcard origins); a `*` in the env value is dropped with a warning.
+
+Concurrency notes:
+
+- SQLite runs in WAL mode with a 30 s busy timeout, so many client
+  requests read/write simultaneously without "database is locked" errors.
+- The FAISS index and embedding model load once per server process
+  (module-level singleton in `ai_engine/search.py`), not per request.
+- Concurrent admin uploads of the same `doc_key` are serialized in-process
+  by a version lock, so version numbers stay sequential.
+- Two separate uvicorn **worker processes** would share one WAL database
+  fine, but each would hold its own in-memory FAISS index — run a single
+  worker per process (the default) for LAN deployments.
+
+---
+
 ## Health
 
 ### `GET /api/v1/health`

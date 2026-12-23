@@ -84,7 +84,11 @@ export default function PdfPreviewModal({ source, verificationLabel, onClose }) 
       })
       .catch((err) => {
         if (!active) return;
-        setError(err.message || "Unable to render PDF page.");
+        setError(
+          err instanceof TypeError
+            ? "Cannot reach the CampusQuery server to render this page."
+            : err.message || "Unable to render PDF page."
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
