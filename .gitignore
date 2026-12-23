@@ -8,3 +8,7 @@ venv/
 .env
 
 frontend/dist/
+
+# SQLite runtime files
+backend/*.db-shm
+backend/*.db-wal
