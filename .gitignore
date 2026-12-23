@@ -1,0 +1,14 @@
+# Generated AI engine artifacts (rebuilt on upload / startup)
+ai_engine/data/
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+venv/
+.env
+
+frontend/dist/
+
+# SQLite runtime files
+backend/*.db-shm
+backend/*.db-wal

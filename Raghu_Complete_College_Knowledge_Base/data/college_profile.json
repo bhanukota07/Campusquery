@@ -1,0 +1,434 @@
+{
+  "record_type": "institution_profile",
+  "institution_name": "Raghu Engineering College (current official website identity)",
+  "historical_related_name": "Raghu Institute of Technology (RIT)",
+  "short_names": [
+    "REC",
+    "RIT (historical/legacy context)"
+  ],
+  "identity_and_merger": {
+    "statement": "The institutional Detailed Project Report states that Raghu Institute of Technology was established in 2007 and, under an AICTE provision, merged with Raghu Engineering College from academic year 2023-24 and runs as one unit.",
+    "chatbot_rule": "When a user says RIT, explain the historical name and merger context. Do not assert that RIT is a separate current campus unit unless a newer official notice confirms it.",
+    "source_ids": [
+      "S10"
+    ]
+  },
+  "history": {
+    "raghu_educational_society_formed": 1996,
+    "raghu_engineering_college_established": 2001,
+    "raghu_institute_of_technology_established": 2007,
+    "raghu_college_of_pharmacy_established": 2007,
+    "source_ids": [
+      "S2",
+      "S3",
+      "S10"
+    ]
+  },
+  "management": {
+    "chairman": "Raghu Kalidindi",
+    "chairman_role": "Chairman, Raghu Educational Society",
+    "secretary": "Rama Devi Kalidindi",
+    "secretary_role": "Secretary, Raghu Educational Society",
+    "vice_chairman": "Rahul Kalidindi",
+    "vice_chairman_role": "Vice-Chairman, Raghu Educational Society",
+    "source_ids": [
+      "S3"
+    ]
+  },
+  "address": {
+    "village": "Dakamarri",
+    "mandal": "Bheemunipatnam",
+    "district": "Visakhapatnam",
+    "state": "Andhra Pradesh",
+    "pin_code": "531162",
+    "country": "India",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S11"
+    ]
+  },
+  "contacts": {
+    "admissions_numbers": [
+      "+91 9515127092",
+      "+91 9885766942",
+      "+91 08922 248001",
+      "+91 08922 248002"
+    ],
+    "general_email": "info@raghuenggcollege.in",
+    "general_phone": [
+      "08922-248001",
+      "08922-248002"
+    ],
+    "training_placements_phone": "8297355115",
+    "help_desk_number": "91 8712497101",
+    "jntugv_portal_principal_in_charge_record": "Dr. A. Vijay Kumar",
+    "jntugv_portal_principal_phone": "9963261138",
+    "jntugv_portal_email": "principal@racollege.com",
+    "official_website": "https://www.raghuenggcollege.com/",
+    "source_ids": [
+      "S1",
+      "S2",
+      "S11"
+    ],
+    "caution": "Contact numbers and office holders can change. Confirm through the current official website before production use."
+  },
+  "regulatory_and_recognition": {
+    "aicte_approved": true,
+    "affiliation": "Permanently affiliated to JNTU-GV, Vizianagaram (as stated on official website)",
+    "autonomous": true,
+    "ugc_recognition_displayed": [
+      "12(B)",
+      "2(f)"
+    ],
+    "naac": "A+ displayed on official website; DPR states validity through 30 April 2028 for Raghu Engineering College",
+    "nba": "Official homepage says reaccredited for Civil, Mechanical, ECE and CSE",
+    "iso": [
+      "ISO 9001:2015",
+      "ISO 14001:2015"
+    ],
+    "college_code": "RAGU",
+    "source_ids": [
+      "S1",
+      "S10",
+      "S11"
+    ]
+  },
+  "campus": {
+    "official_who_we_are_page_claim_acres": 50,
+    "dpr_historical_campus_claim_acres": 35,
+    "chatbot_rule": "Public institutional pages contain different campus-area figures (50 acres on Who We Are; 35 acres in DPR). Do not collapse these into one unqualified figure; attribute each claim to its page/date.",
+    "source_ids": [
+      "S2",
+      "S10"
+    ]
+  },
+  "programmes": {
+    "btech": [
+      {
+        "name": "Computer Science and Engineering",
+        "duration_years": 4
+      },
+      {
+        "name": "Computer Science and Engineering (Data Science)",
+        "duration_years": 4
+      },
+      {
+        "name": "Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
+        "duration_years": 4
+      },
+      {
+        "name": "Computer Science and Engineering (Cyber Security)",
+        "duration_years": 4
+      },
+      {
+        "name": "Computer Science and Engineering (Internet of Things)",
+        "duration_years": 4
+      },
+      {
+        "name": "Electronics and Communication Engineering",
+        "duration_years": 4
+      },
+      {
+        "name": "Mechanical Engineering",
+        "duration_years": 4
+      },
+      {
+        "name": "Electrical and Electronics Engineering",
+        "duration_years": 4
+      },
+      {
+        "name": "Civil Engineering",
+        "duration_years": 4
+      }
+    ],
+    "mtech": [
+      {
+        "name": "Computer Science and Engineering",
+        "duration_years": 2
+      },
+      {
+        "name": "Power Electronics",
+        "duration_years": 2
+      },
+      {
+        "name": "Embedded Systems and VLSI",
+        "duration_years": 2
+      },
+      {
+        "name": "Machine Design",
+        "duration_years": 2
+      },
+      {
+        "name": "CAD/CAM",
+        "duration_years": 2
+      },
+      {
+        "name": "Embedded Systems",
+        "duration_years": 2
+      }
+    ],
+    "source_ids": [
+      "S4"
+    ]
+  },
+  "published_fees": {
+    "currency": "INR",
+    "btech_per_year": [
+      {
+        "programme": "Computer Science and Engineering",
+        "category_a_convenor": 80800,
+        "category_b_management": 200000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "CSE Artificial Intelligence and Machine Learning",
+        "category_a_convenor": 80800,
+        "category_b_management": 200000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "CSE Data Science",
+        "category_a_convenor": 80800,
+        "category_b_management": 200000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "CSE Cyber Security",
+        "category_a_convenor": 80800,
+        "category_b_management": 180000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "CSE Internet of Things",
+        "category_a_convenor": 80800,
+        "category_b_management": 180000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "Electronics and Communication Engineering",
+        "category_a_convenor": 80800,
+        "category_b_management": 150000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "Electrical and Electronics Engineering",
+        "category_a_convenor": 80800,
+        "category_b_management": 100000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "Mechanical Engineering",
+        "category_a_convenor": 80800,
+        "category_b_management": 100000,
+        "lateral_entry": 80800
+      },
+      {
+        "programme": "Civil Engineering",
+        "category_a_convenor": 80800,
+        "category_b_management": 100000,
+        "lateral_entry": 80800
+      }
+    ],
+    "mtech_per_year": [
+      {
+        "programme": "CAD-CAM",
+        "fee": 50000
+      },
+      {
+        "programme": "Computer Science Engineering",
+        "fee": 50000
+      },
+      {
+        "programme": "Machine Design",
+        "fee": 50000
+      },
+      {
+        "programme": "Embedded Systems",
+        "fee": 50000
+      },
+      {
+        "programme": "Embedded Systems and VLSI",
+        "fee": 50000
+      },
+      {
+        "programme": "Power Electronics",
+        "fee": 50000
+      }
+    ],
+    "published_scholarship_rules": [
+      {
+        "condition": "AP EAPCET rank below 3000",
+        "published_benefit": "100%"
+      },
+      {
+        "condition": "AP EAPCET rank from 3000 to 5000",
+        "published_benefit": "50%"
+      },
+      {
+        "condition": "Eligible for Andhra Pradesh state government fee reimbursement",
+        "published_benefit": "100%"
+      }
+    ],
+    "source_ids": [
+      "S5"
+    ],
+    "critical_caution": "Official fee page says fee structure may be revised in accordance with AFRC guidelines from AY 2026-27. Treat these as values displayed on the page checked on 2026-12-22, not a guarantee of the amount payable. Confirm admission year, quota, additional charges and scholarship conditions with admissions."
+  },
+  "hostel": {
+    "published_capacity_boys_beds": 700,
+    "published_capacity_girls_beds": 450,
+    "facilities": [
+      "Wi-Fi",
+      "gymnasium",
+      "laundry",
+      "reading room",
+      "newspapers and educational periodicals",
+      "24-hour power supply",
+      "indoor and outdoor games",
+      "medical room",
+      "dining hall",
+      "yoga sessions"
+    ],
+    "dining_schedule": {
+      "breakfast": "07:30 AM–08:15 AM",
+      "lunch": "11:30 AM–01:30 PM",
+      "snacks": "04:30 PM–05:00 PM",
+      "dinner": "07:30 PM–08:30 PM"
+    },
+    "source_ids": [
+      "S6"
+    ],
+    "caution": "Hostel availability, fees, room types, rules and meal schedule may change. Confirm directly."
+  },
+  "transport": {
+    "coverage": "The official page says buses connect areas across Visakhapatnam and Vizianagaram districts and Srikakulam town.",
+    "separate_first_year_buses": "The page says separate buses and timings are provided for first-year students.",
+    "route_page": "https://www.raghuenggcollege.com/transportation/",
+    "source_ids": [
+      "S7"
+    ],
+    "caution": "Route lists, bus numbers, staff contacts, pickup times and fees are dynamic. Check the live transport page or transport office before giving a route-specific answer."
+  },
+  "infrastructure": {
+    "instructional_area_sqm": 13094,
+    "administrative_area_sqm": 2204,
+    "amenities_area_sqm": 2140,
+    "circulation_other_area_sqm": 1745,
+    "under_construction_area_sqm": 4416,
+    "classrooms_tutorial_rooms": 73,
+    "drawing_halls": 4,
+    "computer_centres": 3,
+    "workshops": 4,
+    "laboratories_and_workshops": 77,
+    "seminar_halls": 1,
+    "computers_terminals": 816,
+    "printers": 80,
+    "internet_capacity": "1 Gbps",
+    "source_ids": [
+      "S8"
+    ],
+    "caution": "These are figures on the public infrastructure page; request a fresh institutional disclosure for current audited figures."
+  },
+  "student_clubs": [
+    "Sparks",
+    "RAIC",
+    "Creative Hub",
+    "IOT",
+    "Broadcast",
+    "Femspire",
+    "Photography",
+    "Sports",
+    "Culinary",
+    "Dance",
+    "Music",
+    "Film",
+    "Fine Arts",
+    "Yoga"
+  ],
+  "student_activities": [
+    "NCC",
+    "NSS",
+    "sports",
+    "cultural activities",
+    "student clubs",
+    "student chapters",
+    "workshops",
+    "seminars",
+    "project expos",
+    "hackathons"
+  ],
+  "source_ids": [
+    "S9",
+    "S1"
+  ],
+  "placements": {
+    "homepage_published_aggregate": "6,887 placement offers in 128+ global corporates from 2022 to 2026",
+    "company_names_displayed": [
+      "Amazon",
+      "Amadeus",
+      "Cyient",
+      "Wipro",
+      "BYJU'S",
+      "WNS",
+      "IBM",
+      "Infosys",
+      "Accenture",
+      "Zensar",
+      "TCS",
+      "Pega",
+      "DXC",
+      "Flipkart",
+      "Tech Mahindra",
+      "Cognizant",
+      "Virtusa",
+      "Cisco",
+      "Capgemini",
+      "HCL",
+      "Zoho",
+      "Juspay",
+      "Vodafone",
+      "Efftronics"
+    ],
+    "training_contact": "8297355115",
+    "source_ids": [
+      "S1",
+      "S2"
+    ],
+    "caution": "The 6,887 figure is a website-published aggregate offer count. It is not a branch-wise placement rate, unique-student count, average salary, highest salary, or job guarantee. The homepage also displays an inconsistent older date range in another section; preserve the exact 2022–2026 label and verify with the placement office."
+  },
+  "academics_and_student_services": {
+    "website_sections": [
+      "Programs",
+      "Departments",
+      "Academic Year Calendars",
+      "Research",
+      "Fee Structure",
+      "NCC",
+      "NSS",
+      "Sports",
+      "Library",
+      "Exam Notifications",
+      "Exam Time Tables",
+      "Result Notifications",
+      "Academic Regulation",
+      "Annual Reports",
+      "Exam Results",
+      "Student Chapters",
+      "Student Clubs",
+      "News Letters"
+    ],
+    "source_ids": [
+      "S1"
+    ]
+  },
+  "events_and_hackathon": {
+    "official_homepage_event": "IGNITE – A 25-Hour Hackathon",
+    "dates": "December 22 and 23, 2026",
+    "event_url": "https://ignite-2k26-two.vercel.app/",
+    "source_ids": [
+      "S1"
+    ]
+  },
+  "last_checked": "2026-12-22"
+}
