@@ -62,6 +62,7 @@ _KB_FORMAT_VERSION = "v3"
 WEBSITE_CACHE_JSON = DATA_DIR / "website_pages.json"
 WEBSITE_STATE = DATA_DIR / "website_pages.sha256"
 KB_DOCUMENT_NAME = "Raghu College Knowledge Base"
+ADMIN_KB_DOCUMENT_NAME = "Admin Verified Knowledge Base"
 
 _lock = threading.RLock()
 _embedder = Embedder()
@@ -138,6 +139,12 @@ class KnowledgeIndex:
     def _expand_pdf_hit(self, hit: SearchHit) -> None:
         """Remove incomplete trailing text without appending unrelated chunks."""
         if hit.document == KB_DOCUMENT_NAME:
+            return
+
+        # Rows carrying a dedicated answer (e.g. admin-verified Q&A entries)
+        # already hold a complete answer and passage; never replace them with
+        # the embedding text ("Category: ...\nQuestion: ...").
+        if hit.answer_text and hit.answer_text.strip() != hit.text.strip():
             return
 
         original_text = hit.text.strip()
@@ -651,6 +658,8 @@ def keyword_query(query_text: str, top_k: int = TOP_K) -> List[SearchHit]:
                 passage_text=m.get("passage_text") or "",
                 document_id=m.get("document_id"),
                 version=m.get("version"),
+                verification_status=m.get("verification_status"),
+                caution=m.get("caution"),
             )
         )
         if len(hits) >= top_k:

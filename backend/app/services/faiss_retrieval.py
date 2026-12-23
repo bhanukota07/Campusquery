@@ -68,13 +68,16 @@ def _filter_relevant_hits(hits: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         score = float(hit.get("score") or 0)
         document = str(hit.get("document") or "")
 
-        # Do not mix unrelated documents into the answer.
-        if document != best_document:
-            continue
+        # Admin-verified hits are always worth citing, even from another
+        # document: they may supply the displayed answer.
+        if hit.get("verification_status") != "admin_verified":
+            # Do not mix unrelated documents into the answer.
+            if document != best_document:
+                continue
 
-        # Avoid weak secondary matches.
-        if best_score - score > SECONDARY_SCORE_GAP:
-            continue
+            # Avoid weak secondary matches.
+            if best_score - score > SECONDARY_SCORE_GAP:
+                continue
 
         relevant.append(hit)
 
@@ -82,6 +85,31 @@ def _filter_relevant_hits(hits: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             break
 
     return relevant
+
+
+def _select_answer_hit(hits: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Pick the hit that should supply the displayed answer.
+
+    A comparably relevant admin-verified hit wins over a stronger generic
+    match (within SECONDARY_SCORE_GAP of the best score); otherwise the
+    strongest hit supplies the answer.
+    """
+
+    best = hits[0]
+    if best.get("verification_status") == "admin_verified":
+        return best
+
+    best_score = float(best.get("score") or 0)
+
+    for hit in hits[1:]:
+        score = float(hit.get("score") or 0)
+        if (
+            hit.get("verification_status") == "admin_verified"
+            and best_score - score <= SECONDARY_SCORE_GAP
+        ):
+            return hit
+
+    return best
 
 
 class FaissRetrievalService(BaseRetrievalService):
@@ -215,9 +243,15 @@ class FaissRetrievalService(BaseRetrievalService):
                 reason="no_relevant_evidence",
             )
 
+        # Use the complete answer belonging to the selected result: prefer a
+        # comparably relevant admin-verified answer over generic matches.
+        best = _select_answer_hit(hits)
+
         passages: List[RetrievedPassage] = []
 
-        for hit in hits:
+        # Lead with the answer's own source so citations and the answer
+        # classification agree with the displayed answer.
+        for hit in [best] + [h for h in hits if h is not best]:
             passages.append(
                 RetrievedPassage(
                     filename=str(hit.get("document") or "document"),
@@ -235,9 +269,6 @@ class FaissRetrievalService(BaseRetrievalService):
                     caution=hit.get("caution"),
                 )
             )
-
-        # Use the complete answer belonging to the strongest result.
-        best = hits[0]
 
         grounded_answer = (
             best.get("answer_text")
