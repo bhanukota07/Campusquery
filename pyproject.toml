@@ -1,0 +1,29 @@
+[project]
+name = "campusquery"
+version = "1.0.0"
+description = "CampusQuery FastAPI backend + React frontend"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.0.0",
+    "pyjwt>=2.9.0",
+    "pymupdf>=1.24.0",
+    "python-multipart>=0.0.9",
+    "python-dotenv>=1.0.0",
+    "sentence-transformers>=3.0.0",
+    "faiss-cpu>=1.8.0",
+    "beautifulsoup4>=4.12.0",
+    "requests>=2.31.0",
+    "starlette>=0.38.0",
+]
+
+[tool.vercel]
+entrypoint = "api:index:app"
+
+[tool.vercel.scripts]
+build = "cd frontend && npm ci && npm run build"
+
+[tool.vercel.fastapi.static]
+exclude = true

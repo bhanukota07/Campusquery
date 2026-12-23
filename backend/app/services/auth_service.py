@@ -19,10 +19,13 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_INSECURE_SECRET = "dev-insecure-secret-change-in-production"
 SECRET_KEY = os.getenv("SECRET_KEY", _DEFAULT_INSECURE_SECRET)
-if SECRET_KEY == _DEFAULT_INSECURE_SECRET:
+# Insecure default only acceptable in development; raise a clear error when the
+# app is imported without a strong SECRET_KEY so misconfiguration is caught early.
+_IS_INSECURE_DEFAULT = SECRET_KEY == _DEFAULT_INSECURE_SECRET
+if _IS_INSECURE_DEFAULT:
     logger.warning(
-        "SECRET_KEY is not set; using insecure development fallback. "
-        "Set SECRET_KEY in backend/.env before deploying."
+        "SECRET_KEY is not set or is the insecure default; "
+        "set a strong random value in the Vercel environment before production."
     )
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))

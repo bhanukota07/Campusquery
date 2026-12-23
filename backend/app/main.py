@@ -1,6 +1,7 @@
 
 """Main FastAPI application for CampusQuery backend."""
 
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 import logging
@@ -16,6 +17,12 @@ from .routes import admin, chat, documents, feedback
 from .schemas import HealthResponse
 from .services.auth_service import ensure_default_admin
 from .services.retrieval_service import get_retrieval_service, set_retrieval_service
+
+# Ensure repo-root packages (ai_engine) are importable even when the app is
+# imported as `backend.app.main` (e.g. by the Vercel entrypoint in api/index.py).
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 logger = logging.getLogger(__name__)
 
